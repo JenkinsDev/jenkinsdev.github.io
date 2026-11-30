@@ -10,6 +10,7 @@ A dated log. Add entries; don't rewrite old ones. Each says what happened and wh
 - **No filler and no invented features.** No fake credits, taglines, rank titles, top-10 tables, decorative glyphs. If nobody asked for it, propose it instead of building it. (Higher or Lower v1 had a top-10, initials and rank titles; all removed.)
 - **One game at a time, reviewed.** Early work sprawled and was called "a mess".
 - **Docs change with the code**, not afterwards.
+- **Say the game's name once per screen.** Every setup screen showed it in the top bar and again as the logo; the owner called it out on 2026-11-30. Fixed in the engine for all games.
 
 ## Higher or Lower
 
@@ -50,6 +51,8 @@ A dated log. Add entries; don't rewrite old ones. Each says what happened and wh
 - 2P pads went from opposite halves to side by side on the same edge, like Quick Draw, after the owner played it on a phone. (2026-11-06)
 - The phone layout needed its own pass: the rope has to stay horizontal, and the top bar gives way to back/sound buttons on the stage.
 - `render.js` (615 lines) and `game.js` (418) are over the size limit. This is known debt, listed in `scripts/fun-check.mjs`. Don't copy the structure; split render code by layer.
+
+- (2026-11-30) The mobile layout locked scrolling on the whole page, so on a small phone the setup screen was cut off with no way to reach PLAY. The owner found it. The lock now applies only while the match screen is showing.
 
 ## Rocket Lander
 

@@ -104,7 +104,7 @@ Hugo copies everything in `static/` to the site root, so `static/fun/index.html`
 |---|---|
 | `FP.layout` | Sets `<html data-layout="phone\|tablet\|desktop" data-orient="portrait\|landscape">` (phone < 760px, desktop ≥ 1200px). Style each layout in CSS with these. |
 | `FP.shell({ title })` | The standard top bar: ← back to the hub, the game's name, the sound button |
-| `FP.screens.go(name)` | Shows one `<section data-screen="…">` and focuses its `[data-autofocus]` element |
+| `FP.screens.go(name)` | Shows one `<section data-screen="…">`, focuses its `[data-autofocus]` element and sets `html[data-screen]` to the name. On the `title` screen the top bar's game name is hidden, because the logo below it already says it |
 | `FP.loop(update, draw)` | A requestAnimationFrame loop with a capped time step that pauses while the tab is hidden |
 | `FP.animate(ms, fn, done)` | Ease-out tween; instant under reduced motion |
 | `FP.input.keys(map)` / `.tap(el, fn)` | Keyboard map (return `false` to let the key through) and tap |

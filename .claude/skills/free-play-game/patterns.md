@@ -18,6 +18,8 @@ When you change a pattern, change this file in the same edit. When a helper here
 
 ## Page flow
 
+**The game's name appears once.** The title screen has the logo, so `crt.css` hides the top bar's name while `html[data-screen="title"]`; it shows again on the play and over screens. Name the setup screen `title` to get this.
+
 **Three screens.** `<section data-screen="title|play|over">`, switched with `FP.screens.go`. The title screen is the setup screen; the over screen has REMATCH (autofocus) and SETUP.
 
 **Setup screen order.** Logo, one-line description, Players chips (1P / 2P), Computer chips (hidden in 2P), game options, Controls cards from `FP.controlCards`, PLAY. Controls are never described in the lede. Chips use `aria-pressed`; every change calls `FP.sfx.move()` and saves with `FP.store`.
@@ -46,7 +48,7 @@ When you change a pattern, change this file in the same edit. When a helper here
 
 **Style from `html[data-layout]` and `[data-orient]`,** set by `FP.layout`. Don't sniff the user agent.
 
-**The play screen is a grid that fills the viewport** (`height: calc(100dvh - bar)`), with the canvas in the `minmax(0, 1fr)` row and `overflow: hidden` on the body while playing. Nothing scrolls during a game.
+**The play screen is a grid that fills the viewport** (`height: calc(100dvh - bar)`), with the canvas in the `minmax(0, 1fr)` row and `overflow: hidden` on the body while playing. Nothing scrolls during a game. Lock scrolling only while the play screen is showing (`body:has(.playing:not([hidden]))`), never for the whole page: setup and result screens have to scroll on a small phone.
 
 **Size the canvas from its box,** with a `ResizeObserver` on the stage, and rebuild baked layers when the size changes. For a pixel look, give the canvas fewer backing pixels than CSS pixels and set `image-rendering: pixelated` (`resize()` in `slot-cars/game.js` aims for about 420 across the long side).
 

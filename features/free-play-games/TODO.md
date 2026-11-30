@@ -74,4 +74,6 @@
 - [x] Slot Cars, owner feedback 2026-11-30 ("a bit too easy to fly off"): a sliding car now loses speed (`SC.SCRUB`), so small mistakes settle by themselves; 18 tests
 - [x] Slot Cars, owner feedback 2026-11-30 ("drift slightly more"): looser slide, bigger tail angle, Hard and Impossible drift
 - [x] Slot Cars: setup screen redone (2026-11-30): live track demo, track cards, level pips, entrance motion; `setup.js`
+- [x] All games: the top bar no longer repeats the game's name above the setup screen's logo (2026-11-30, engine + `crt.css`)
+- [x] Tug of War: setup screen scrolls on small phones; scroll lock applies only during a match (2026-11-30)
 - [ ] Slot Cars: owner feedback on the two new maps, the new setup screen, the drift change and Hard/Impossible now that they drift
