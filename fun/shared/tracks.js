@@ -194,4 +194,22 @@
     order: ["A", "A", "B", "A"],
   };
 
+  // Mirror Maze: careful and a little sneaky, D minor.
+  T["mirror-maze"] = {
+    bpm: 120,
+    parts: {
+      A: {
+        lead: "D5:2 F5:2 A5:2 D6:2 A5:2 F5:2 D5:4  C5:2 E5:2 G5:2 C6:2 G5:2 E5:2 C5:4  Bb4:2 D5:2 F5:2 Bb5:2 A5:2 G5:2 F5:4  E5:2 G5:2 A5:4 A5:2 G5:2 A5:4",
+        bass: [pump("D2", "A2"), pump("C2", "G2"), pump("Bb1", "F2"), pump("A1", "E2")].join(" "),
+        drums: rep("k:2 h:2 s:2 h:2 k:2 h:2 s:2 h:2"),
+      },
+      B: {
+        lead: "F5:4 A5:4 G5:4 E5:4  F5:2 G5:2 A5:4 D6:4 C6:4  Bb5:4 A5:2 G5:2 F5:4 E5:4  D5:2 E5:2 F5:2 A5:2 D6:4 R:4",
+        bass: [pump("Bb1", "F2"), pump("F2", "C3"), pump("G2", "D3"), pump("A1", "E2")].join(" "),
+        drums: rep("k:2 h:1 h:1 s:2 h:2 k:2 k:2 s:2 h:2"),
+      },
+    },
+    order: ["A", "A", "B", "A"],
+  };
+
 })();
