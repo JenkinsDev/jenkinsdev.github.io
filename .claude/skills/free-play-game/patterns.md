@@ -24,7 +24,7 @@ When you change a pattern, change this file in the same edit. When a helper here
 
 **Setup screen order.** Logo, one-line description, Players chips (1P / 2P), Computer chips (hidden in 2P), game options, Controls cards from `FP.controlCards`, PLAY. Controls are never described in the lede. Chips use `aria-pressed`; every change calls `FP.sfx.move()` and saves with `FP.store`.
 
-**A setup screen can show the game.** Slot Cars runs the chosen track with the real rules and painter above the options, so picking a track or a computer level shows what it means (`slot-cars/setup.js`). Keep it honest: the demo uses the same drivers the game does. Motion is CSS only, inside `@media (prefers-reduced-motion: no-preference)`, and restarts by itself each time the screen is shown because the section goes from hidden to visible.
+**A setup screen can show the game.** Slot Cars runs the chosen track with the real rules and painter above the options, so picking a track or a computer level shows what it means (`slot-cars/setup.js`). Keep it honest: the demo uses the same drivers the game does. Motion is shared: put class `fp-lively` on the title section and `rise` with `style="--i:n"` on each row (`crt.css`). It is CSS only, off under reduced motion, and restarts by itself each time the screen is shown because the section goes from hidden to visible.
 
 **Read saved settings after `FP.ready`,** validate each against the allowed values, then show the title screen (`slot-cars/game.js`, bottom).
 
@@ -34,7 +34,7 @@ When you change a pattern, change this file in the same edit. When a helper here
 
 ## Input
 
-**Holds are sets of pointer ids, per player.** `pointerdown` adds the id and captures the pointer; `pointerup` and `pointercancel` remove it. A player is "holding" while their set is non-empty or one of their keys is down. This is what makes two fingers at once work, and what stops a finger sliding off a pad from sticking. `slot-cars/game.js` ("input"), `rocket-lander/game.js` (`bindPad`).
+**Held buttons: use `FP.holds`** (`shared/holds.js`; see `balloon-pump/game.js`). It keeps a set of pointer ids per pad plus the keys that are down, which is what makes two fingers at once work and stops a finger sliding off a pad from sticking, and it clears every hold when the tab is hidden, the window loses focus or the layout changes. Slot Cars and Rocket Lander still carry their own copies of this; move them over when you next touch them.
 
 **Taps are counted on `pointerdown`,** once per press, with the pointer owned by the pad it landed on (`tug-of-war/rules.js`, `down` / `up`).
 
@@ -93,7 +93,7 @@ Each game with real-time play exposes a read-only `window.__<game>.snapshot()` (
 ## Candidates for the engine (used once or twice, not yet shared)
 
 - Chip rows built from a list, with saving (`choices()` in `slot-cars/setup.js`; every game hand-rolls this).
-- A setup screen with a live demo and entrance motion (`slot-cars/setup.js` and the "Motion" block in `slot-cars/game.css`). The owner asked for it on Slot Cars; if they want it on a second game, move the demo loop and the `.rise` / pop / breathe styles into `shared/`.
-- Hold tracking per player (`slot-cars/game.js`, `rocket-lander/game.js`).
+- The setup demo loop (`slot-cars/setup.js`, `balloon-pump/game.js`): each game steps and paints its own; only the motion is shared so far.
+- Level chips with pips (`slot-cars/setup.js`, `balloon-pump/game.js`, both with their own CSS).
 - Back and sound buttons on the stage for phone play (`tug-of-war`, `rocket-lander`).
 - Seeded random generator (copied into several tests and previews).

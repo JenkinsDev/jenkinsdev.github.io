@@ -176,4 +176,22 @@
     order: ["A", "A", "B", "A"],
   };
 
+  // Balloon Pump: a bouncy fairground waltz feel in 4, F major.
+  T["balloon-pump"] = {
+    bpm: 132,
+    parts: {
+      A: {
+        lead: "F5:2 A5:2 C6:4 A5:2 C6:2 F6:4  E6:2 D6:2 C6:4 Bb5:2 A5:2 G5:4  A5:2 C6:2 F6:4 E6:2 D6:2 C6:4  Bb5:2 A5:2 G5:2 E5:2 F5:8",
+        bass: [pump("F2", "C3"), pump("C3", "G3"), pump("F2", "C3"), pump("C3", "F3")].join(" "),
+        drums: rep("k:2 h:2 s:2 h:2 k:2 h:2 s:2 h:1 h:1"),
+      },
+      B: {
+        lead: "D6:4 Bb5:2 D6:2 C6:4 A5:4  Bb5:4 G5:2 Bb5:2 A5:4 F5:4  G5:2 A5:2 Bb5:2 D6:2 C6:4 A5:4  G5:2 F5:2 E5:2 G5:2 F5:4 R:4",
+        bass: [pump("Bb2", "F3"), pump("F2", "C3"), pump("G2", "D3"), pump("C3", "G3")].join(" "),
+        drums: rep("k:2 h:2 s:2 h:2 k:2 k:2 s:2 h:2"),
+      },
+    },
+    order: ["A", "A", "B", "A"],
+  };
+
 })();

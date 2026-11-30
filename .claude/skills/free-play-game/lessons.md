@@ -77,3 +77,10 @@ A dated log. Add entries; don't rewrite old ones. Each says what happened and wh
 - (2026-11-30) Two more maps. Lanes of equal length are not enough for a fair track: each lane must get the same bends, which a figure of eight only gives when its two loops are mirror images. `SCTrack.eight` builds tracks that way. Prototype shapes in a script that draws them before touching the game; three of the first six candidates didn't close or overlapped themselves.
 - Chicane joins three bends with no straight, so a drift never gets to settle and Impossible flew off at every one. The fix was in the driver, not the track: computer drivers ease off when their slide passes 0.6. Run every level on every new track; the tests now do.
 - (2026-11-30) Owner asked for the setup screen to be animated and "more gamified", with "clean is key". Built: a live demo of the chosen track, track cards, pips on the level chips, short entrance motion. Not yet reviewed by them.
+
+## Balloon Pump
+
+- (2026-11-30) First build drew stretch marks on the balloon, one for each 10% of strain. I added them because I was worried the burst point would feel like luck. The owner saw it mid-build: "the vision is there, but implementation isn't", and seeing the limit felt wrong. A hidden limit shown as a countable meter stops being hidden. The tells now come from the thing itself: creaks, trembling, paling, and getting harder to pump.
+- "A cap" could have meant four different things. I asked one question with options instead of guessing, and the answer was not the one I would have picked.
+- Creaks only worked as a tell once the balloon also got harder to pump when tight. At a constant pump rate the last 40% of strain went by in under two seconds, with about seven creaks in total: nothing to read. When a tell is too brief to read, slow the approach down before making the tell louder.
+- A simulated player that reads a tell has to model what a person does after stopping, too. The first listener model resumed pumping as soon as it went quiet and burst every round, which said nothing about the game.

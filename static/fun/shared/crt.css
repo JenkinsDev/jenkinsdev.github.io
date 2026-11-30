@@ -122,6 +122,20 @@ body::after {
 @media (hover: hover) and (pointer: fine) { .chip:hover { border-color: #4a5580; color: #fff; } }
 .chip[aria-pressed="true"] { border-color: var(--accent, var(--sun)); color: #fff; background: color-mix(in srgb, var(--accent, var(--sun)), #05060c 85%); }
 
+/* A lively setup screen: add class "fp-lively" to the title section and "rise" (with style="--i:n")
+   to each row. Rows build in from the top, a choice pops when picked, the main button breathes.
+   It replays each time the section is shown. Off under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .fp-lively .rise { animation: fp-rise 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 50ms); }
+  .fp-lively [aria-pressed="true"] { animation: fp-pop 0.18s ease-out; }
+  .fp-lively .fp-btn[data-autofocus] { animation: fp-rise 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s both, fp-breathe 2.4s ease-in-out 0.8s infinite; }
+  .fp-fade { animation: fp-fade 0.3s ease-out; }
+}
+@keyframes fp-rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes fp-pop { 50% { transform: scale(1.06); } }
+@keyframes fp-fade { from { opacity: 0; } }
+@keyframes fp-breathe { 50% { filter: brightness(1.14); } }
+
 button, a { touch-action: manipulation; }
 :focus-visible { outline: 2px dashed var(--cyan); outline-offset: 4px; }
 

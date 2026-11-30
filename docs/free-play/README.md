@@ -16,6 +16,7 @@ The hub is a grid of game cards: each shows a pixel preview of the game, its nam
 | Tug of War | 1P vs computer / 2P | live | `static/fun/tug-of-war/` |
 | Rocket Lander | 1P vs computer / 2P | live | `static/fun/rocket-lander/` |
 | Slot Cars | 1P vs computer / 2P | live | `static/fun/slot-cars/` |
+| Balloon Pump | 1P vs computer / 2P | built, waiting for review | `static/fun/balloon-pump/` |
 
 Each game's spec and as-built notes are in `features/free-play-games/notes/<slug>.md`.
 
@@ -44,6 +45,7 @@ Each game's spec and as-built notes are in `features/free-play-games/notes/<slug
 - **Tug of War:** Two sides mash a shared rope. Each tap tugs a flag toward your post; first over the line wins the round, best of three. Occasional banana peels, super sneakers and party sparkles spice a round. 1P against Easy / Medium / Hard / Impossible, or 2P on one screen. Touch pads on each half; A and L (or the matching arrows) on a keyboard.
 - **Rocket Lander:** Race a friend or the computer to a soft landing. The same rocket feels floaty on Pluto and the Moon, familiar on Mars and Earth, and heavy in Jupiter’s clouds (there is no solid ground — you aim at a floating pad). 1P against Easy / Medium / Hard / Impossible, or 2P split-screen. On-screen rotate/thrust buttons, plus arrows and WASD.
 - **Slot Cars:** Two cars on a two-lane track that crosses itself on a bridge: Figure 8, Hairpin or Chicane. Hold GO to accelerate, let go to brake. Take a bend too fast and the car slides, then flies off and loses 1.6 s; holding a small slide is the fastest way round. First to 3, 5 or 8 laps. 1P against Easy / Medium / Hard / Impossible, or 2P on one screen. One GO pad each; Space or A in 1P, A and L in 2P. Tracks are lists of pieces in `slot-cars/track.js` (straights, arcs, bridges), so more maps can be added as data. The setup screen (`slot-cars/setup.js`) shows a live demo of the chosen track.
+- **Balloon Pump:** Two balloons, one pump each. Hold PUMP to blow yours up; let go and it slowly leaks. Both burst at the same hidden size, new every round. There is no meter: a tight balloon creaks as it is pumped, trembles, pales and gets harder to pump. Biggest at the 10-second bell takes the round; burst yours and the other player takes it. First to 2, 3 or 5 rounds. 1P against Easy / Medium / Hard / Impossible, or 2P on one screen. Space or A in 1P, A and L in 2P.
 - Window Post was built by a GPT-6.1 Sol agent from the shortlist in `features/free-play-games/notes/game-ideas.md`, then reviewed and integrated. It has `rules.js` (DOM-free rules + computer), `render.js`, `game.js` and `preview.js` (registers its hub scene). TILT! and Borrowed Blocks were built alongside it and removed on 2026-11-06: TILT! confused players and Borrowed Blocks was flat. Their notes stay in `features/free-play-games/notes/`.
 
 ## Where things live
@@ -53,12 +55,13 @@ static/fun/                 ← published verbatim by Hugo at /fun/
   index.html, hub.css, hub.js   the hub (game cards, preview loops, sound button)
   games.js                  ★ the game registry (window.FP_GAMES): edit this to add or change games
   scenes.js                 hub preview loops (window.FP_SCENES, sizes in FP_SCENE_SIZES)
-  shared/crt.css            tokens, fonts, page base, CRT effect, buttons, chips, top bar (link it first)
+  shared/crt.css            tokens, fonts, page base, CRT effect, buttons, chips, top bar, the `fp-lively` setup motion (link it first)
   shared/sound.js           FunSound: tiny WebAudio helper (also loads music.js on every page)
   shared/music.js           FunMusic: chiptune player (pulse lead, triangle bass, noise drums); plays the page's tune
   shared/tracks.js          the tunes: hub and one per game (original compositions)
   shared/engine.js          FP: layout, shell, screens, loop, input, saving, sounds, pixel emoji
   shared/controls.js        FP.controlCards(): the Controls section on setup screens (cards styled in crt.css)
+  shared/holds.js           FP.holds(): held buttons per player (touch pads and keys)
   vendor/planck.min.js      Planck.js 1.4.3 (MIT, licence in the file header): 2D physics for Stack It
   <game-slug>/              one folder per game (newer games: rules.js, render.js, game.js, preview.js)
 
@@ -110,6 +113,7 @@ Hugo copies everything in `static/` to the site root, so `static/fun/index.html`
 | `FP.input.keys(map)` / `.tap(el, fn)` | Keyboard map (return `false` to let the key through) and tap |
 | `FP.store(slug)` | `get(key, fallback)` / `set(key, value)`. **IndexedDB** (`free-play` database, `kv` store) behind an in-memory copy. Read saved values after `FP.ready`. Old `localStorage` saves are migrated once. |
 | `FP.sfx` | Shared sounds: move, start, nope, tick, right, wrong |
+| `FP.holds({ pads, keys, active })` | In `shared/holds.js` (load after `engine.js`). For games with a held control: `held(i)` is true while player `i` has a finger on their pad or a key down; `release()` forgets every hold. Two fingers at once work, and holds are dropped when the tab is hidden, the window loses focus or the layout changes. Used by Balloon Pump |
 | `FP.muteButton(btn)` | Wire any button as the arcade-wide sound toggle (saved as `arcade:muted`) |
 | `FP.pixel.emoji(char, size)` | Emoji drawn into a tiny canvas, shown as crisp pixel art |
 | `FP.icon(name)` | Pixel icon as an inline SVG (`back`, `sound`, `off`); use these instead of text glyphs like ← or ♪, which phones draw off-centre with fallback fonts |

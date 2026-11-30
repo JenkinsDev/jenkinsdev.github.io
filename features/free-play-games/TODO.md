@@ -77,4 +77,8 @@
 - [x] All games: the top bar no longer repeats the game's name above the setup screen's logo (2026-11-30, engine + `crt.css`)
 - [x] Tug of War: setup screen scrolls on small phones; scroll lock applies only during a match (2026-11-30)
 - [x] Fixed 2026-11-30: every game went blank on leaving setup (the name fix put `data-screen` on `<html>`); now `data-showing`, with a `fun-check` guard
+- [x] Balloon Pump built (2026-11-30, spec `notes/balloon-pump.md`): hold to pump, hidden burst size, tells from the balloon itself (creaks, trembling, paling, stiffness), four computer levels tuned by simulation, 1P/2P, own tune, real hub preview; 14 tests
+- [x] `FP.holds` (`shared/holds.js`) and the `fp-lively` setup motion (`crt.css`) are shared now; Balloon Pump and Slot Cars use the motion
+- [ ] Balloon Pump: owner plays it → answer the open questions in the notes (are the tells enough, round length, is Hard fair) → set `live: true`
+- [ ] Move Slot Cars and Rocket Lander onto `FP.holds`
 - [ ] Slot Cars: owner feedback on the two new maps, the new setup screen, the drift change and Hard/Impossible now that they drift

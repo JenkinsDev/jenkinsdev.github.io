@@ -49,4 +49,9 @@ window.FP_GAMES = [
     scene: "slots", color: "#b8f23a", stats: [1, 4, 5, 1, 3],
     hook: "Hold to go, let go before the bend. Too fast and your car flies off the track.",
   },
+  {
+    slug: "balloon-pump", name: "Balloon Pump", live: false, players: [1, 2],
+    scene: "balloons", color: "#c084fc", stats: [1, 2, 3, 4, 5],
+    hook: "Hold to pump. Biggest balloon at the bell wins. Pump too far and it bursts.",
+  },
 ];
