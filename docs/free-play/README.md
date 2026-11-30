@@ -17,6 +17,7 @@ The hub is a grid of game cards: each shows a pixel preview of the game, its nam
 | Rocket Lander | 1P vs computer / 2P | live | `static/fun/rocket-lander/` |
 | Slot Cars | 1P vs computer / 2P | live | `static/fun/slot-cars/` |
 | Balloon Pump | 1P vs computer / 2P | live | `static/fun/balloon-pump/` |
+| Mirror Maze | 1P vs computer / 2P | built, not live (waiting for review) | `static/fun/mirror-maze/` |
 
 Each game's spec and as-built notes are in `features/free-play-games/notes/<slug>.md`.
 
@@ -46,6 +47,7 @@ Each game's spec and as-built notes are in `features/free-play-games/notes/<slug
 - **Rocket Lander:** Race a friend or the computer to a soft landing. The same rocket feels floaty on Pluto and the Moon, familiar on Mars and Earth, and heavy in Jupiter’s clouds (there is no solid ground — you aim at a floating pad). 1P against Easy / Medium / Hard / Impossible, or 2P split-screen. On-screen rotate/thrust buttons, plus arrows and WASD.
 - **Slot Cars:** Two cars on a two-lane track that crosses itself on a bridge: Figure 8, Hairpin or Chicane. Hold GO to accelerate, let go to brake. Take a bend too fast and the car slides, then flies off and loses 1.6 s; holding a small slide is the fastest way round. First to 3, 5 or 8 laps. 1P against Easy / Medium / Hard / Impossible, or 2P on one screen. One GO pad each; Space or A in 1P, A and L in 2P. Tracks are lists of pieces in `slot-cars/track.js` (straights, arcs, bridges), so more maps can be added as data. The setup screen (`slot-cars/setup.js`) shows a live demo of the chosen track.
 - **Balloon Pump:** Two balloons, one pump each. Hold PUMP to blow yours up; let go and it slowly leaks. Both burst at the same hidden size, new every round. There is no meter: a tight balloon creaks as it is pumped, trembles, pales and gets harder to pump. Biggest at the 10-second bell takes the round; burst yours and the other player takes it. First to 2, 3 or 5 rounds. 1P against Easy / Medium / Hard / Impossible, or 2P on one screen. Space or A in 1P, A and L in 2P.
+- **Mirror Maze:** Each player has the same room: a fixed laser, mirrors on pivots, walls, and a robot on a charging pad. Drag a mirror to turn it (it works like a dial) and bounce the beam onto the robot; 0.6 seconds of light charges it and wins the round. Every room is generated (`mirror-maze/rooms.js`) and checked for a working answer; rooms need one bounce, then two, then three as the match goes on. First to 2, 3 or 5 rounds. 1P against Easy / Medium / Hard / Impossible, or 2P on one screen with a room each. Keys: A / D pick a mirror and W / S turn it (arrows for player 2).
 - Window Post was built by a GPT-6.1 Sol agent from the shortlist in `features/free-play-games/notes/game-ideas.md`, then reviewed and integrated. It has `rules.js` (DOM-free rules + computer), `render.js`, `game.js` and `preview.js` (registers its hub scene). TILT! and Borrowed Blocks were built alongside it and removed on 2026-11-06: TILT! confused players and Borrowed Blocks was flat. Their notes stay in `features/free-play-games/notes/`.
 
 ## Where things live
@@ -184,6 +186,7 @@ Shared components: `.fp-btn` (and `.secondary`) with a small lift on hover and a
   - Higher or Lower: a bouncy quiz-show tune, F major.
   - Quick Draw: a western gallop, A minor.
   - Air Puck: fast and driving, E minor.
+  - Mirror Maze: careful and a little sneaky, D minor.
 - **When it plays:** music starts on the first tap or key press anywhere on the page, which browsers require (iPad Safari on every page load). Where the browser can report up front that sound is allowed (`navigator.getAutoplayPolicy`, e.g. Firefox), it starts straight away. It fades in, follows the ♪ sound button, and stops scheduling while the tab is hidden.
 - **Tune format:** `{ bpm, parts: { A: { lead, bass, drums }, … }, order: [...] }`. Each channel is `"Note:steps"` tokens in 16th-note steps (16 per bar); drums are `k` / `s` / `h`; `R` is a rest.
   - Every channel must add up to the same length, which `tests/free-play/music.test.mjs` checks.

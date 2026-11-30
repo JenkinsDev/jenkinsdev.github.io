@@ -14,6 +14,8 @@ When you change a pattern, change this file in the same edit. When a helper here
 
 **Data in its own file.** Levels, maps and object tables are declarative and separate from the code that runs them: `slot-cars/track.js` (tracks as a list of pieces), `stack-it/objects.js`, `higher-or-lower/data/`. Adding a map should be adding data plus a test, not editing rules.
 
+**Generated levels carry their own answer.** `mirror-maze/rooms.js` builds a room around a known solution, then replays that solution through the real rules before the room is used, and retries if it fails. Tests then check every promise over hundreds of seeds (solvable, nothing overlapping, no shortcut, enough margin for error). Take `random` as an argument so a seed reproduces a level.
+
 **Render takes state, returns nothing.** `<NS>Render.paint(ctx, …)` draws one frame from the rules state. Static scenery is baked once into an offscreen canvas and re-baked on resize (`SCRender.scene`). The same painter draws the game and the hub preview.
 
 ## Page flow
@@ -33,6 +35,8 @@ When you change a pattern, change this file in the same edit. When a helper here
 **Banner plus live region.** A visible `#banner` and a hidden `role="status"` element get the same text, so the game is followable without seeing the canvas.
 
 ## Input
+
+**Turning something with a finger: treat it as a dial.** `mirror-maze/input.js` turns a mirror by the change in the finger's angle round its centre, so nothing jumps when it is grabbed and dragging further out is finer. One finger holds one object (a map from pointer id), so two can be turned at once. Not yet reviewed by the owner.
 
 **Held buttons: use `FP.holds`** (`shared/holds.js`; see `balloon-pump/game.js`). It keeps a set of pointer ids per pad plus the keys that are down, which is what makes two fingers at once work and stops a finger sliding off a pad from sticking, and it clears every hold when the tab is hidden, the window loses focus or the layout changes. Slot Cars and Rocket Lander still carry their own copies of this; move them over when you next touch them.
 
@@ -97,3 +101,4 @@ Each game with real-time play exposes a read-only `window.__<game>.snapshot()` (
 - Level chips with pips (`slot-cars/setup.js`, `balloon-pump/game.js`, both with their own CSS).
 - Back and sound buttons on the stage for phone play (`tug-of-war`, `rocket-lander`).
 - Seeded random generator (copied into several tests and previews).
+- Glow drawn with additive blending and the pixel-row `disc` (`mirror-maze/render.js`, `scenery.js`; Balloon Pump has its own scanline ellipse).
