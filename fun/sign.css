@@ -1,0 +1,81 @@
+/*
+ * FREE PLAY hub sign: neon tubes on a backing board.
+ * The tubes are inline SVG in index.html, so there is no font to wait for and the height is known from the
+ * viewBox. Each set of tubes is drawn twice: unlit glass underneath, and a lit stack on top (two blurred
+ * strokes for the bloom, the coloured glass, a lighter band, a near-white core). Only the opacity of the lit
+ * stack and of the two washes ever changes, in hard steps, so the blur is not redrawn every frame.
+ */
+.sign {
+  position: relative;
+  z-index: 0; /* own stacking context: washes under the tubes, the whole sign under the mute button */
+  width: min(100%, 540px, 115vh); /* 115vh keeps it short on a phone held sideways */
+  margin: 0 auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #06070d;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+.sign-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sign-art {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sign-bolts { fill: #39415f; stroke: #0a0b14; stroke-width: 1; }
+
+/* Light on the board and the wall: one ellipse per word, centred on it, gone by the edge of its box. */
+.sign::before,
+.sign::after {
+  content: "";
+  position: absolute;
+  top: -32%;
+  bottom: -32%;
+  width: 78%;
+  pointer-events: none;
+}
+.sign::before {
+  left: -14%;
+  background: radial-gradient(closest-side, rgba(255, 61, 160, 0.34), rgba(255, 61, 160, 0.12) 55%, transparent);
+}
+.sign::after {
+  right: -15%;
+  background: radial-gradient(closest-side, rgba(0, 229, 255, 0.28), rgba(0, 229, 255, 0.1) 55%, transparent);
+}
+
+.tubes.pink { --tube: var(--pink); --hot: #ff9fd0; --core: #fff4fa; --unlit: #5a2044; }
+.tubes.cyan { --tube: var(--cyan); --hot: #8ff4ff; --core: #f2feff; --unlit: #104e5c; }
+.tubes .off { stroke: var(--unlit); stroke-width: 9; }
+.tubes .far { stroke: var(--tube); stroke-width: 12; opacity: 0.55; }
+.tubes .near { stroke: var(--tube); stroke-width: 10; opacity: 0.9; }
+.tubes .glass { stroke: var(--tube); stroke-width: 9; }
+.tubes .hot { stroke: var(--hot); stroke-width: 5; }
+.tubes .core { stroke: var(--core); stroke-width: 2.4; }
+
+/* Power-on: FREE strikes, then PLAY, and the loose A catches last. Steady after that. */
+.tubes .lit,
+.sign::before,
+.sign::after { animation: sign-strike 0.7s step-end backwards; }
+.free .lit, .sign::before { animation-delay: 0.3s; }
+.play .lit, .sign::after { animation-delay: 0.75s; }
+.loose .lit { animation-delay: 1.1s; animation-duration: 0.9s; }
+@keyframes sign-strike {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  18% { opacity: 0; }
+  40% { opacity: 0.7; }
+  48% { opacity: 0.1; }
+  62% { opacity: 1; }
+  70% { opacity: 0.45; }
+  78%, 100% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tubes .lit,
+  .sign::before,
+  .sign::after { animation: none; }
+}
