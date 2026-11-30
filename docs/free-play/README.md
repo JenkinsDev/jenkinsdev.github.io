@@ -16,7 +16,7 @@ The hub is a grid of game cards: each shows a pixel preview of the game, its nam
 | Tug of War | 1P vs computer / 2P | live | `static/fun/tug-of-war/` |
 | Rocket Lander | 1P vs computer / 2P | live | `static/fun/rocket-lander/` |
 | Slot Cars | 1P vs computer / 2P | live | `static/fun/slot-cars/` |
-| Balloon Pump | 1P vs computer / 2P | built, waiting for review | `static/fun/balloon-pump/` |
+| Balloon Pump | 1P vs computer / 2P | live | `static/fun/balloon-pump/` |
 
 Each game's spec and as-built notes are in `features/free-play-games/notes/<slug>.md`.
 

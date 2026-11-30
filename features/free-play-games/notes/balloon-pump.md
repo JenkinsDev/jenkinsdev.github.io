@@ -1,6 +1,6 @@
 # Balloon Pump
 
-Spec and as-built notes. Built 2026-11-30 in `static/fun/balloon-pump/`, following `.claude/skills/free-play-game/`. Status: built, `live: false`, waiting for the owner's review.
+Spec and as-built notes. Built 2026-11-30 in `static/fun/balloon-pump/`, following `.claude/skills/free-play-game/`. Status: live since 2026-11-30, switched on at the owner's request. Their answers to the open questions below are still wanted.
 
 ## Pitch
 
