@@ -76,4 +76,5 @@
 - [x] Slot Cars: setup screen redone (2026-11-30): live track demo, track cards, level pips, entrance motion; `setup.js`
 - [x] All games: the top bar no longer repeats the game's name above the setup screen's logo (2026-11-30, engine + `crt.css`)
 - [x] Tug of War: setup screen scrolls on small phones; scroll lock applies only during a match (2026-11-30)
+- [x] Fixed 2026-11-30: every game went blank on leaving setup (the name fix put `data-screen` on `<html>`); now `data-showing`, with a `fun-check` guard
 - [ ] Slot Cars: owner feedback on the two new maps, the new setup screen, the drift change and Hard/Impossible now that they drift

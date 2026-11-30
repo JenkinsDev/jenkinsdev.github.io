@@ -10,6 +10,7 @@ A dated log. Add entries; don't rewrite old ones. Each says what happened and wh
 - **No filler and no invented features.** No fake credits, taglines, rank titles, top-10 tables, decorative glyphs. If nobody asked for it, propose it instead of building it. (Higher or Lower v1 had a top-10, initials and rank titles; all removed.)
 - **One game at a time, reviewed.** Early work sprawled and was called "a mess".
 - **Docs change with the code**, not afterwards.
+- **(2026-11-30) A shared-engine change blanked every game.** To hide the repeated name I set `data-screen` on `<html>`. `FP.screens.go` hides every `[data-screen]` element except the one asked for, so the first screen change hid the whole page. It was deployed and the owner found it on a phone. My check had only looked at the title screen. After any change to `shared/`, open every game and go from setup into play before deploying; `fun-check` now refuses `data-screen` on the page itself.
 - **Say the game's name once per screen.** Every setup screen showed it in the top bar and again as the logo; the owner called it out on 2026-11-30. Fixed in the engine for all games.
 
 ## Higher or Lower

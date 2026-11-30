@@ -18,7 +18,7 @@ When you change a pattern, change this file in the same edit. When a helper here
 
 ## Page flow
 
-**The game's name appears once.** The title screen has the logo, so `crt.css` hides the top bar's name while `html[data-screen="title"]`; it shows again on the play and over screens. Name the setup screen `title` to get this.
+**The game's name appears once.** The title screen has the logo, so `crt.css` hides the top bar's name while `html[data-showing="title"]`; it shows again on the play and over screens. Name the setup screen `title` to get this.
 
 **Three screens.** `<section data-screen="title|play|over">`, switched with `FP.screens.go`. The title screen is the setup screen; the over screen has REMATCH (autofocus) and SETUP.
 

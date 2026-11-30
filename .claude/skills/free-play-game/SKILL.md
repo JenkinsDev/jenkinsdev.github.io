@@ -85,6 +85,7 @@ In the browser, with a forced reload (scripts are cached hard):
 - [ ] Switch tabs and come back: nothing is stuck held, nothing fired while away
 - [ ] Reduced motion: still playable, nothing essential was an animation
 - [ ] No console errors, and the hub preview shows the real game
+- [ ] After any change under `shared/`: open every game and go from setup into play, not just the game you were working on
 
 ## Hooks in this repo
 

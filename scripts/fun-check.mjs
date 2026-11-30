@@ -108,6 +108,13 @@ if (!only) {
 }
 
 for (const w of warnings) console.log(`warning  ${w}`);
+// FP.screens.go hides every [data-screen] element that isn't the one asked for. Putting that
+// attribute on <html> or <body> blanks the whole page on the first screen change (it happened once).
+if (/(documentElement|body)\.dataset\.screen\s*=/.test(read("static/fun/shared/engine.js"))) err("shared", "engine.js sets data-screen on the page itself; use another attribute");
+for (const g of games) {
+  if (/<(html|body|main)[^>]*\bdata-screen=/.test(read(`static/fun/${g.slug}/index.html`))) err(g.slug, "data-screen belongs on the screen sections only, not on html, body or main");
+}
+
 for (const e of errors) console.error(`error    ${e}`);
 console.log(`fun-check: ${only || games.length + " games"}, ${errors.length} error(s), ${warnings.length} warning(s)`);
 process.exit(errors.length ? 1 : 0);
