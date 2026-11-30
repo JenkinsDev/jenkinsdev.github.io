@@ -17,7 +17,7 @@ The hub is a grid of game cards: each shows a pixel preview of the game, its nam
 | Rocket Lander | 1P vs computer / 2P | live | `static/fun/rocket-lander/` |
 | Slot Cars | 1P vs computer / 2P | live | `static/fun/slot-cars/` |
 | Balloon Pump | 1P vs computer / 2P | live | `static/fun/balloon-pump/` |
-| Mirror Maze | 1P vs computer / 2P | built, not live (waiting for review) | `static/fun/mirror-maze/` |
+| Mirror Maze | 1P vs computer / 2P | live | `static/fun/mirror-maze/` |
 
 Each game's spec and as-built notes are in `features/free-play-games/notes/<slug>.md`.
 

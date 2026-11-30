@@ -1,6 +1,6 @@
 # Mirror Maze
 
-Spec and as-built notes. Built 2026-11-30 in `static/fun/mirror-maze/`, following `.claude/skills/free-play-game/`. Status: `live: false`, waiting for the owner to play it.
+Spec and as-built notes. Built 2026-11-30 in `static/fun/mirror-maze/`, following `.claude/skills/free-play-game/`. Status: live since 2026-11-30, switched on at the owner's request ("release mirror maze"). Their answers to the open questions below are still wanted.
 
 The owner picked it from a list of ideas ("Let's do the lazer one. That's fun.") and asked that the rooms be procedurally generated. Partway through they saw the first art pass and said "the graphics could use some serious work"; the drawing was redone (see Art).
 

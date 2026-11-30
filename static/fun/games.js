@@ -55,7 +55,7 @@ window.FP_GAMES = [
     hook: "Hold to pump. Biggest balloon at the bell wins. Pump too far and it bursts.",
   },
   {
-    slug: "mirror-maze", name: "Mirror Maze", live: false, players: [1, 2],
+    slug: "mirror-maze", name: "Mirror Maze", live: true, players: [1, 2],
     scene: "mirrors", color: "#2dd4bf", stats: [4, 3, 3, 1, 2],
     hook: "Turn the mirrors to bounce your laser onto the robot. First to charge it wins the round.",
   },

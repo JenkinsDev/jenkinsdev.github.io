@@ -84,5 +84,6 @@
 - [ ] Move Slot Cars and Rocket Lander onto `FP.holds`
 - [ ] Slot Cars: owner feedback on the two new maps, the new setup screen, the drift change and Hard/Impossible now that they drift
 - [x] Mirror Maze built (2026-11-30, spec `notes/mirror-maze.md`): bounce a laser off mirrors onto a robot; generated rooms checked for a working answer; drag-to-turn like a dial, keys too; four computer levels; 1P/2P with a room each; own tune; real hub preview; 18 tests. Art redone once after the owner saw the first pass
-- [ ] Mirror Maze: owner plays it → `live: true`. Open questions in the notes (dial-style dragging, the art, is Hard beatable, three bounces or four)
+- [x] Mirror Maze: `live: true` at the owner's request (2026-11-30)
+- [ ] Mirror Maze: owner's answers to the open questions in the notes (dial-style dragging, the art, is Hard beatable, three bounces or four)
 - [ ] Mirror Maze proposals, not built: prisms that split the beam, glass that bends it, a solo mode against the clock
