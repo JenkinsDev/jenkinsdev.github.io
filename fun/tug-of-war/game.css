@@ -96,8 +96,9 @@ html[data-layout=phone] .score b { font-size: 1.4rem; }
 .seat-hud { display: none; }
 .split-icon { display: none; }
 
-html.tw-mobile { overflow: hidden; }
-html.tw-mobile body { overflow: hidden; overscroll-behavior: none; }
+/* Lock scrolling only during a match; the setup and result screens must scroll on a small phone. */
+html.tw-mobile:has(.playing:not([hidden])) { overflow: hidden; }
+html.tw-mobile:has(.playing:not([hidden])) body { overflow: hidden; overscroll-behavior: none; }
 html.tw-mobile .tw {
   padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right));
   padding-bottom: max(8px, env(safe-area-inset-bottom));

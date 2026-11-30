@@ -197,6 +197,7 @@
     go(name) {
       document.querySelectorAll("[data-screen]").forEach((s) => { s.hidden = s.dataset.screen !== name; });
       FP.screens.current = name;
+      document.documentElement.dataset.screen = name; // for CSS: crt.css hides the bar's game name under a title screen's logo
       const el = document.querySelector(`[data-screen="${name}"]`);
       const focusTarget = el && (el.querySelector("[data-autofocus]") || el.querySelector("h1, h2"));
       if (focusTarget) {

@@ -134,6 +134,7 @@ button, a { touch-action: manipulation; }
   padding: max(10px, env(safe-area-inset-top)) 14px 10px;
 }
 .fp-bar-title { text-align: center; font: 400 1.1rem/1 var(--font-sign); color: var(--soft); letter-spacing: 0.04em; }
+html[data-screen="title"] .fp-bar-title { visibility: hidden; } /* the title screen's logo already says it */
 
 /* Pixel art from FP.pixel.emoji(): size it with CSS width */
 .fp-pixel { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
