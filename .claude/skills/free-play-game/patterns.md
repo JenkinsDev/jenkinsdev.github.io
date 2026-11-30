@@ -22,6 +22,8 @@ When you change a pattern, change this file in the same edit. When a helper here
 
 **The game's name appears once.** The title screen has the logo, so `crt.css` hides the top bar's name while `html[data-showing="title"]`; it shows again on the play and over screens. Name the setup screen `title` to get this.
 
+**The logo is a neon tube.** `<h1 class="logo fp-neon">NAME</h1>` and `Dosis:wght@300` in the fonts link; `FP.shell()` lights it. In `game.css` the `.logo` rule sets only `margin`, `font-size` and `line-height`: the font, colour and shadows belong to `.fp-neon` in `crt.css`, and the colour is the game's `--accent`. Size it big (up to about 5rem) and let it shrink with the height the other rows leave, e.g. `clamp(2.4rem, min(13vw, 10vh), 5rem)`, then check the tallest state of the screen (1P, so the Computer row shows). Leave about 28px each side on a phone or the bloom is cut off by the screen edge. A name with two colours sets `--tube` on each span, and a shape in the sign is an inline SVG outline with its own lit rules (`higher-or-lower/game.css`, `.tri`). A chosen control that isn't a `.chip` copies the lit chip's border and shadows (`slot-cars/game.css`, `.track-card`).
+
 **Three screens.** `<section data-screen="title|play|over">`, switched with `FP.screens.go`. The title screen is the setup screen; the over screen has REMATCH (autofocus) and SETUP.
 
 **Setup screen order.** Logo, one-line description, Players chips (1P / 2P), Computer chips (hidden in 2P), game options, Controls cards from `FP.controlCards`, PLAY. Controls are never described in the lede. Chips use `aria-pressed`; every change calls `FP.sfx.move()` and saves with `FP.store`.

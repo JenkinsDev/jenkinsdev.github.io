@@ -63,6 +63,9 @@ for (const g of games) {
     else if (at < order[2]) err(slug, `${f} loads before ../shared/engine.js`);
   }
   if (!/FP\.shell\(/.test(allJs)) err(slug, "no FP.shell() call: every game needs the standard top bar");
+  // The setup screen's name is a neon tube: class fp-neon on the logo, and the tube's typeface loaded.
+  if (!/<h1 class="[^"]*\bfp-neon\b[^"]*"/.test(html)) err(slug, 'the setup logo needs class "fp-neon" (<h1 class="logo fp-neon">)');
+  if (!/fonts\.googleapis\.com[^"]*family=Dosis:wght@300/.test(html)) err(slug, "the fonts link must include Dosis:wght@300 for the neon logo");
   if (!/FP\.ready/.test(allJs)) warn(slug, "no FP.ready: saved settings must be read after FP.ready");
   for (const icon of ["favicon.svg", "apple-touch-icon.png"]) if (!has(`${dir}/${icon}`)) err(slug, `missing ${icon}`);
   if (!/<title>[^<]+ · FREE PLAY<\/title>/.test(html)) warn(slug, 'the <title> should read "<Name> · FREE PLAY"');

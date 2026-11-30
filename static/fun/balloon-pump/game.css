@@ -26,7 +26,9 @@
 }
 .setup-head, .setup-panel { display: grid; gap: 10px; min-width: 0; }
 .setup-panel { justify-items: center; }
-.logo { margin: 0; color: var(--accent); font: 400 clamp(2.1rem, 6.5vh, 3.2rem)/0.95 var(--font-title); text-shadow: 3px 3px #3a1a5c; }
+/* The name is a neon tube (.fp-neon in crt.css); only its size is set here. One line, except on wide screens. */
+.logo { margin: 0; font-size: clamp(2.8rem, 9vh, 4.4rem); line-height: 1; }
+.logo br { display: none; }
 .lede { margin: 0; color: var(--soft); font-size: 1.2rem; text-wrap: balance; }
 .option { display: grid; gap: 6px; width: 100%; min-width: 0; }
 .pair { display: grid; grid-template-columns: 2fr 3fr; gap: 12px; width: 100%; }
@@ -51,6 +53,13 @@
   .demo { grid-column: 1; grid-row: 1 / 5; align-self: center; aspect-ratio: 4 / 3; }
   .setup-head { grid-column: 2; grid-row: 2; }
   .setup-panel { grid-column: 2; grid-row: 3; gap: 14px; }
+  .logo { font-size: clamp(2.3rem, 5.6vw, 4rem); } /* one line across the side column */
+}
+/* Wide and tall enough: the name stacks in two bigger lines. */
+@media (min-width: 900px) and (min-height: 740px) {
+  .setup-head { gap: 14px; }
+  .logo { font-size: min((100vh - 600px) / 2.2, 5.5rem); line-height: 1.1; } /* what the window leaves for two lines */
+  .logo br { display: inline; }
 }
 
 /* ---------- over ---------- */
@@ -119,8 +128,8 @@ body:has(.playing:not([hidden])) { overflow: hidden; overscroll-behavior: none; 
 /* ---------- phones ---------- */
 html[data-layout="phone"] .bp { padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right)); }
 html[data-layout="phone"] .setup { gap: 8px; }
-html[data-layout="phone"] .logo { font-size: clamp(1.9rem, 9vw, 2.4rem); }
-html[data-layout="phone"] .logo br { display: none; }
+html[data-layout="phone"] .setup-panel { gap: 8px; }
+html[data-layout="phone"] .logo { font-size: clamp(2.4rem, 12vw, 4.4rem); }
 html[data-layout="phone"] .lede { font-size: 1.05rem; }
 html[data-layout="phone"] .setup .chip { font-size: 1.05rem; }
 html[data-layout="phone"] .control-card { padding: 8px; gap: 4px; }
@@ -139,8 +148,7 @@ html[data-layout="phone"][data-orient="portrait"] .playing { grid-template-rows:
   .setup-head { grid-column: 2; }
   .setup-panel { grid-column: 2; gap: 6px; }
   .setup .controls, .setup .lede { display: none; }
-  .logo { font-size: 1.6rem; }
-  .logo br { display: none; }
+  .logo, html[data-layout="phone"] .logo { font-size: clamp(2.2rem, 11.5vh, 3rem); }
   .chip { min-height: 44px; }
   .playing { grid-template-columns: 96px minmax(0, 1fr) 96px; grid-template-rows: auto minmax(0, 1fr); gap: 4px 8px; }
   .playing .scoreboard { grid-column: 1 / -1; }

@@ -101,3 +101,11 @@ A dated log. Add entries; don't rewrite old ones. Each says what happened and wh
 - Thirteen lit frames at once was a wall of glowing boxes on a phone, so the card frame lights only for the card under the pointer or with focus. Give neon a job where possible: a lit name means playable, an unlit one means not yet.
 - The carpet's first pass was too loud near the sign and a three-peak zigzag read as a letter W when a card cropped it. Look at decorative shapes cropped, not just whole.
 - Three agents worked on the hub at once without collisions because each owned named files or named rules, and each had its own headless-browser screenshot script. The shared Playwright MCP browser can't be used by two agents at a time.
+
+## Setup screens
+
+- (2026-11-30) Owner: "Bring neon to the game setup screens. Loving the neon". Built once in `shared/` (`.fp-neon`, `FP.neon()`, lit chips) and fitted to one game first, then to the other nine by three agents with three or four game folders each. Building the shared piece and one reference fitting before fanning out meant no agent needed to touch `shared/`.
+- A narrower typeface changes what fits. Dosis let every two-line name go back to one line on phones, and made orphaned words in the description under it obvious (`text-wrap: balance` fixed those).
+- A font size in `vw`/`vh` that passes the five test sizes can still scroll at real browser sizes (toolbars showing, 1180×705). Size the name from the height the other rows leave, and sweep many window sizes against the previous commit, not just five.
+- Found while fitting, already there before: Higher or Lower, Quick Draw, Air Puck and Stack It have no short-landscape layout, so their setup screens scroll on a phone held sideways (PLAY is reachable by scrolling). Tug of War and Rocket Lander had the same problem and got a two-column short layout in this change.
+- Higher or Lower's ▲ ▼ text glyphs became inline SVG tube triangles. Text glyphs in a logo were against the icon rule all along.

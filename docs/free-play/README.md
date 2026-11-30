@@ -121,6 +121,7 @@ Under reduced motion everything is lit and still. Animate only `opacity` or `tra
 |---|---|
 | `FP.layout` | Sets `<html data-layout="phone\|tablet\|desktop" data-orient="portrait\|landscape">` (phone < 760px, desktop ≥ 1200px). Style each layout in CSS with these. |
 | `FP.shell({ title })` | The standard top bar: ← back to the hub, the game's name, the sound button |
+| `FP.neon(root)` | Lights every `.fp-neon` heading under `root` (the document by default): adds the `aria-hidden` lit layers that `crt.css` draws over the heading's own text. `FP.shell()` runs it, so a game only needs the class |
 | `FP.screens.go(name)` | Shows one `<section data-screen="…">`, focuses its `[data-autofocus]` element and sets `html[data-showing]` to the name. On the `title` screen the top bar's game name is hidden, because the logo below it already says it |
 | `FP.loop(update, draw)` | A requestAnimationFrame loop with a capped time step that pauses while the tab is hidden |
 | `FP.animate(ms, fn, done)` | Ease-out tween; instant under reduced motion |
@@ -148,6 +149,7 @@ The full how-to, with the patterns the existing games share and what went wrong 
 
 - **Standalone page.** Plain HTML, CSS and JS with no build step and no frameworks (a vendored library in `vendor/` only when a game clearly needs it, like physics for Stack It). Load `../shared/crt.css`, `../shared/sound.js`, `../shared/engine.js` (and `../shared/controls.js` for the setup Controls section) first, and use `FunSound` / `FP.sfx` rather than your own `AudioContext`.
 - **Way back:** use `FP.shell()` for the top bar.
+- **The setup screen's name is a neon tube:** `<h1 class="logo fp-neon">` in the game's `--accent`, with `Dosis:wght@300` in the fonts link. The game's own `.logo` rule sets only size, line-height and margin. `fun-check` enforces the class and the font.
 - **Phone, tablet and desktop.** Every game designs all three layouts and works in both tablet orientations. Touch targets ≥ 44px.
 - **Real buttons for actions.** Quick Draw uses a DRAW button per player, not "tap anywhere".
 - **2P games** share one screen, never two devices.
@@ -182,9 +184,9 @@ The full how-to, with the patterns the existing games share and what went wrong 
 | `--green` / `--red` | `#37e27d` / `#ff3d3d` | right/wrong, P1 colour |
 | `--orange` | `#ff7a1a` | Quick Draw |
 
-Shared components: `.fp-btn` (and `.secondary`) with a small lift on hover and a push on press, no glow, plus disabled states; `.chip` / `.chips` / `.option-label` for setup options (the selected chip is tinted with the game's `--accent`); `.fp-icon`; `.fp-bar`.
+Shared components: `.fp-neon` (neon tube lettering for a setup screen's logo: the heading's text is the unlit glass, and `FP.neon()` lays a bloom and a near-white core over it; `--tube` sets the colour and defaults to `--accent`; it strikes on each time its screen is shown; a heading that is a grid or flex box needs the same layout on `.fp-neon-lit .bloom` and `.core`, as Higher or Lower does); `.fp-btn` (and `.secondary`) with a small lift on hover and a push on press, no glow, plus disabled states; `.chip` / `.chips` / `.option-label` for setup options (the chosen chip is lit: a tube border in the game's `--accent`); `.fp-icon`; `.fp-bar`.
 
-**Fonts:** Bungee Inline (game title screens), Bungee (names, signs), VT323 (screen text), Silkscreen (tiny labels), and on the hub only Dosis 300 (the neon game names). All from Google Fonts. The hub's FREE PLAY sign is SVG paths, not a font.
+**Fonts:** Dosis 300 (neon names: the hub cards and every setup screen's logo), Bungee Inline (banners and game-over titles), Bungee (names, signs), VT323 (screen text), Silkscreen (tiny labels). All from Google Fonts. The hub's FREE PLAY sign is SVG paths, not a font.
 
 ## Sound (`shared/sound.js`)
 
@@ -238,6 +240,7 @@ Pushing to `main` deploys via `.github/workflows` (Hugo 0.121.2 → GitHub Pages
 - **Name:** FREE PLAY.
 - **Audience:** all ages, not just young kids.
 - **Hub look (2026-11-30):** the owner asked for FREE PLAY "more like a neon sign", a "more fun" background, and then cards to match. Built as a neon tube sign, an arcade carpet and neon game names (see "The hub's look"). The carpet is kept dim and sparse on purpose: the earlier arcade-floor hub was rejected as too noisy.
+- **Setup screens (2026-11-30):** the owner asked to "bring neon to the game setup screens". Every game's name is now a neon tube in its colour and the chosen option is lit. Play and game-over screens are unchanged.
 - **Hub:** a grid of game cards. Rejected along the way: pastel kid UI, a fridge with crayons, editorial/poster/dark-lab layouts, a neon arcade floor (too noisy), a CRT monitor frame, and select-then-play.
 - **Branding:** neutral, with one small `jenkinsdev.us` link in the hub footer.
 - **Saving:** IndexedDB via `FP.store` (moved from localStorage for longer-lived storage and room to grow).

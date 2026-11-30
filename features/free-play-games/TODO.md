@@ -90,3 +90,7 @@
 - [x] Hub look (2026-11-30, owner's request): FREE PLAY is a neon tube sign (`sign.css`, `sign.js`), the background is a pixel arcade carpet (`backdrop.js`, `backdrop.css`, hub only), and each card's name is a neon tube in the game's colour (lit = playable). Checked in Chromium at 390×844, 844×390, 820×1180, 1180×820 and 1440×900
 - [ ] Hub look: owner to check on a real iPad and phone (Safari). Open questions for them: is the carpet the right brightness, and should the card frame stay hover-only
 - [ ] Ask the owner: give the site header's FREE PLAY button (`layouts/partials/`) the neon treatment too?
+- [x] Setup screens (2026-11-30, owner's request): every game's name is a neon tube in its colour (`.fp-neon` in `crt.css`, `FP.neon()` in the engine) and the chosen chip is lit. All ten games checked from setup into play at 390×844 and 1180×820 in Chromium; `fun-check` now requires the class and the font
+- [ ] Setup screens: Higher or Lower, Quick Draw, Air Puck and Stack It still scroll on a phone held sideways (they did before). Give them a short-landscape layout like Window Post's
+- [ ] Rocket Lander: setup still scrolls a little on short wide windows (1280×720) and small phones; its game-over screen has a 12px scroll from the same bottom padding
+- [ ] Ask the owner: neon for the play screens' banners and the game-over titles too?

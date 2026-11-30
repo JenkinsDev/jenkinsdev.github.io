@@ -26,7 +26,9 @@
 }
 .setup-head, .setup-panel { display: grid; gap: 10px; min-width: 0; }
 .setup-panel { justify-items: center; }
-.logo { margin: 0; color: var(--accent); font: 400 clamp(2.1rem, 6.5vh, 3.2rem)/0.95 var(--font-title); text-shadow: 3px 3px #0d4a44; }
+/* The name is a neon tube (.fp-neon in crt.css); only its size is set here. One line, except on wide screens. */
+.logo { margin: 0; font-size: clamp(2.8rem, 9vh, 4.4rem); line-height: 1; }
+.logo br { display: none; }
 .lede { margin: 0; color: var(--soft); font-size: 1.2rem; text-wrap: balance; }
 .option { display: grid; gap: 6px; width: 100%; min-width: 0; }
 .pair { display: grid; grid-template-columns: 2fr 3fr; gap: 12px; width: 100%; }
@@ -51,6 +53,13 @@
   .demo { grid-column: 1; grid-row: 1 / 5; align-self: center; max-height: none; max-width: none; }
   .setup-head { grid-column: 2; grid-row: 2; }
   .setup-panel { grid-column: 2; grid-row: 3; gap: 14px; }
+  .logo { font-size: clamp(2.3rem, 5.6vw, 4rem); } /* one line across the side column */
+}
+/* Wide and tall enough: the name stacks in two bigger lines. */
+@media (min-width: 900px) and (min-height: 760px) {
+  .setup-head { gap: 14px; }
+  .logo { font-size: min((100vh - 608px) / 2.2, 5.5rem); line-height: 1.1; } /* what the window leaves for two lines */
+  .logo br { display: inline; }
 }
 
 /* ---------- over ---------- */
@@ -98,8 +107,8 @@ html[data-orient="portrait"] .rooms.solo { grid-template-columns: minmax(0, 1fr)
 /* ---------- phones ---------- */
 html[data-layout="phone"] .mm { padding-inline: max(6px, env(safe-area-inset-left)) max(6px, env(safe-area-inset-right)); }
 html[data-layout="phone"] .setup { gap: 8px; }
-html[data-layout="phone"] .logo { font-size: clamp(1.9rem, 9vw, 2.4rem); }
-html[data-layout="phone"] .logo br { display: none; }
+html[data-layout="phone"] .setup-panel { gap: 8px; }
+html[data-layout="phone"] .logo { font-size: clamp(2.4rem, 12vw, 4.4rem); }
 html[data-layout="phone"] .lede { font-size: 1.05rem; }
 html[data-layout="phone"] .setup .chip { font-size: 1.05rem; }
 html[data-layout="phone"] .control-card { padding: 8px; gap: 4px; }
@@ -118,8 +127,7 @@ html[data-layout="phone"] .rooms { gap: 4px; }
   .setup-head { grid-column: 2; }
   .setup-panel { grid-column: 2; gap: 6px; }
   .setup .controls, .setup .lede { display: none; }
-  .logo { font-size: 1.6rem; }
-  .logo br { display: none; }
+  .logo, html[data-layout="phone"] .logo { font-size: clamp(2.2rem, 11.5vh, 3rem); }
   .chip { min-height: 44px; }
   .playing { grid-template-rows: auto minmax(0, 1fr); gap: 2px; } /* the banner floats over the rooms here, so it has no row */
   .playing #banner { position: absolute; left: 0; right: 0; top: calc(var(--bar) + 44px); z-index: 2; pointer-events: none; text-shadow: 0 2px 0 #000; }

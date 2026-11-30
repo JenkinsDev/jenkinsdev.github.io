@@ -2,7 +2,7 @@
 .screen[hidden], [hidden] { display: none !important; }
 .screen { min-height: calc(100dvh - 88px); }
 .setup, .over { display: grid; justify-items: center; align-content: center; text-align: center; gap: 17px; max-width: 660px; margin: auto; }
-.logo { margin: 0; color: #eac68e; font: 400 clamp(2.7rem, 7vh, 4rem)/.95 var(--font-title); text-shadow: 3px 3px #754b40; }
+.logo { margin: 0; font-size: clamp(2.4rem, min(13vw, 10vh), 5rem); line-height: 1; } /* the neon tube itself is .fp-neon in crt.css */
 .lede, #mode-rule, .match-rule { margin: 0; color: var(--soft); font-size: 1.2rem; }
 .option { display: grid; gap: 8px; width: 100%; }
 #modes { display: grid; grid-template-columns: 1fr 1fr; width: 260px; margin: auto; }
@@ -43,7 +43,6 @@ html[data-orient=landscape] #aim-panel { padding-block: 5px; }
   .wp { padding-bottom: 4px; }
   .screen { min-height: calc(100dvh - 76px); }
   .setup { grid-template-columns: 1fr 1fr; gap: 8px 20px; max-width: 800px; }
-  .logo { font-size: 2rem; grid-row: span 2; }
   .setup .lede { font-size: 1.05rem; }
   .setup .option { gap: 3px; }
   .setup .controls { grid-column: 1 / -1; }

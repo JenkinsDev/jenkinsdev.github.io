@@ -4,6 +4,7 @@
  *
  *   FP.layout     phone | tablet | desktop + portrait | landscape on <html data-layout data-orient>
  *   FP.shell()    standard top bar: ← Arcade, game name, sound button
+ *   FP.neon()     light the .fp-neon headings (the setup screen's logo); FP.shell() runs it
  *   FP.screens    show one <section data-screen="…"> at a time
  *   FP.loop()     rAF loop with a time step, paused while the tab is hidden
  *   FP.animate()  one-off tween (respects reduced motion)
@@ -187,7 +188,22 @@
     bar.querySelector(".fp-bar-title").textContent = title;
     FP.muteButton(bar.querySelector("button"));
     document.body.prepend(bar);
+    FP.neon();
     return bar;
+  };
+
+  // ---------- neon ----------
+  /** Light every .fp-neon heading under root: add the lit tube layers that crt.css draws over its own text. */
+  FP.neon = (root = document) => {
+    root.querySelectorAll(".fp-neon").forEach((el) => {
+      if (el.querySelector(".fp-neon-lit")) return;
+      const text = el.innerHTML;
+      const lit = document.createElement("span");
+      lit.className = "fp-neon-lit";
+      lit.setAttribute("aria-hidden", "true");
+      lit.innerHTML = `<span class="bloom">${text}</span><span class="core">${text}</span>`;
+      el.append(lit);
+    });
   };
 
   // ---------- screens ----------
