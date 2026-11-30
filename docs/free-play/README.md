@@ -55,6 +55,8 @@ Each game's spec and as-built notes are in `features/free-play-games/notes/<slug
 ```
 static/fun/                 ← published verbatim by Hugo at /fun/
   index.html, hub.css, hub.js   the hub (game cards, preview loops, sound button)
+  sign.css, sign.js         the FREE PLAY neon sign at the top of the hub (tubes are inline SVG in index.html)
+  backdrop.js, backdrop.css the hub's arcade-carpet background (hub only; games keep the plain page)
   games.js                  ★ the game registry (window.FP_GAMES): edit this to add or change games
   scenes.js                 hub preview loops (window.FP_SCENES, sizes in FP_SCENE_SIZES)
   shared/crt.css            tokens, fonts, page base, CRT effect, buttons, chips, top bar, the `fp-lively` setup motion (link it first)
@@ -89,17 +91,27 @@ Hugo copies everything in `static/` to the site root, so `static/fun/index.html`
 3. `hub.js` builds the cards and runs one `requestAnimationFrame` loop that only draws canvases on screen. With reduced motion, each preview is drawn once as a still.
 4. PLAY opens `/fun/<slug>/` after a short coin sound. Games that aren't live show "Coming soon" text instead of a button. The teaser stays a "?" with no name, tags or stats.
 
+### The hub's look: a neon sign over a wall of sign boxes
+
+Three parts, each in its own files, all hub-only (nothing here touches `shared/` or the games):
+
+- **The sign** (`sign.css`, `sign.js`, the `<h1 class="sign">` in `index.html`). FREE in pink, PLAY in cyan, as hand-drawn SVG tube paths on a dark board with four bolts. Each set of tubes is drawn as unlit glass plus a lit stack (two blurred strokes for the bloom, coloured glass, a lighter band, a near-white core). It powers on with a stutter when the page loads (CSS), then one loose tube, the A, drops out for under half a second every 10–25 s (`sign.js`). Only opacity is animated. The accessible name is a visually hidden "FREE PLAY" span; the SVG is `aria-hidden`.
+- **The carpet** (`backdrop.js`, `backdrop.css`). A pixel-art arcade carpet: squiggles, zigzags, rings, arcs, triangles, diamonds, bars and dots in the palette colours. Each grid cell's contents come from a hash of (seed, cell), so there is no tile to repeat and it is the same on every load (`window.FPBackdrop`, DOM-free, tested). It is drawn once to a small canvas that is scaled up with crisp pixels and scrolls with the page. Shapes fade behind the sign and the footer link. Three small "lamps" each fade one shape in the open up and back; nothing moves behind card text. `backdrop.js` reads the boxes of `h1`, `footer a` and `.row`, so keep those selectors if the markup changes.
+- **The cards** (`hub.css`, `buildList` in `hub.js`). Each card is a small sign box: dark board, bolts (not on phones), and the game's name as a neon tube in the game's colour (Dosis 300, uppercase; the heading's own text is the unlit glass and an `aria-hidden` `.lit` span draws the bloom and the core over it). **A lit name means the game can be played**; a game that isn't live, and the teaser, stay unlit. A card's tube strikes on the first time it scrolls into view, once per page load. With a mouse or keyboard focus, the card under the pointer gets a tube frame and full bloom; an always-on frame was tried and was too much on a phone.
+
+Under reduced motion everything is lit and still. Animate only `opacity` or `transform` here; the glows are static shadows and blurs and must not be redrawn each frame.
+
 ### Registry fields (`games.js`)
 
 | Field | Meaning |
 |---|---|
 | `slug` | Folder name under `static/fun/`; the game's URL is `/fun/<slug>/` |
 | `name` | Display name |
-| `live` | `false` shows "Coming soon"; set to `true` once the user has reviewed the game |
+| `live` | `false` shows "Coming soon" and leaves the name's neon tube unlit; set to `true` once the user has reviewed the game |
 | `players` | `1`, `2`, or `[1, 2]` (solo vs the computer, or two people on **one** screen). Shown only as 1P / 2P tags, never in words |
 | `teaser` | `true` renders a locked "?" card (the next game) |
 | `scene` | Key into `FP_SCENES` for the preview |
-| `color` | Accent colour for the card, its border, stat bars and PLAY button |
+| `color` | Accent colour for the card: its neon name, border tint, stat bars and PLAY button |
 | `stats` | `[brains, speed, skill, luck, silly]`, each 0–5, shown as bars |
 | `hook` | One plain sentence saying what you do in the game |
 
@@ -165,14 +177,14 @@ The full how-to, with the patterns the existing games share and what went wrong 
 | `--muted` | `#96a5bb` | small labels people still need to read |
 | `--dim` | `#5d6678` | unavailable controls only |
 | `--line` | `#2a3150` | borders |
-| `--pink` / `--cyan` | `#ff3da0` / `#00e5ff` | the FREE PLAY title (pink with a tight cyan shadow) |
+| `--pink` / `--cyan` | `#ff3da0` / `#00e5ff` | the FREE PLAY sign on the hub (FREE is pink, PLAY is cyan) |
 | `--sun` | `#ffd23f` | default accent, 1P tags |
 | `--green` / `--red` | `#37e27d` / `#ff3d3d` | right/wrong, P1 colour |
 | `--orange` | `#ff7a1a` | Quick Draw |
 
 Shared components: `.fp-btn` (and `.secondary`) with a small lift on hover and a push on press, no glow, plus disabled states; `.chip` / `.chips` / `.option-label` for setup options (the selected chip is tinted with the game's `--accent`); `.fp-icon`; `.fp-bar`.
 
-**Fonts:** Bungee Inline (big titles), Bungee (names, signs), VT323 (screen text), Silkscreen (tiny labels). All from Google Fonts.
+**Fonts:** Bungee Inline (game title screens), Bungee (names, signs), VT323 (screen text), Silkscreen (tiny labels), and on the hub only Dosis 300 (the neon game names). All from Google Fonts. The hub's FREE PLAY sign is SVG paths, not a font.
 
 ## Sound (`shared/sound.js`)
 
@@ -215,7 +227,7 @@ node --test tests/free-play/     # game rules, computer levels, music, and the c
 node scripts/fun-check.mjs       # the contract check on its own; add a slug to check one game
 ```
 
-These cover Higher or Lower (formatting, pairing rules, data sanity, prompts), Quick Draw (signal timing, computer levels, fouls including taps that land just before the signal, match lengths) and Air Puck (physics, rounded corners, the computer's defending/attacking/corner-clearing, and a 90-second computer-vs-computer run that must keep scoring without stalling).
+These cover Higher or Lower (formatting, pairing rules, data sanity, prompts), Quick Draw (signal timing, computer levels, fouls including taps that land just before the signal, match lengths) and Air Puck (physics, rounded corners, the computer's defending/attacking/corner-clearing, and a 90-second computer-vs-computer run that must keep scoring without stalling). `backdrop.test.mjs` covers the hub carpet: the same seed gives the same carpet, marks stay inside their cell and never touch, neighbours differ in shape and colour, the pattern never lines up with a shifted copy of itself, and no game loads it.
 
 ## Deploy
 
@@ -225,6 +237,7 @@ Pushing to `main` deploys via `.github/workflows` (Hugo 0.121.2 → GitHub Pages
 
 - **Name:** FREE PLAY.
 - **Audience:** all ages, not just young kids.
+- **Hub look (2026-11-30):** the owner asked for FREE PLAY "more like a neon sign", a "more fun" background, and then cards to match. Built as a neon tube sign, an arcade carpet and neon game names (see "The hub's look"). The carpet is kept dim and sparse on purpose: the earlier arcade-floor hub was rejected as too noisy.
 - **Hub:** a grid of game cards. Rejected along the way: pastel kid UI, a fridge with crayons, editorial/poster/dark-lab layouts, a neon arcade floor (too noisy), a CRT monitor frame, and select-then-play.
 - **Branding:** neutral, with one small `jenkinsdev.us` link in the hub footer.
 - **Saving:** IndexedDB via `FP.store` (moved from localStorage for longer-lived storage and room to grow).

@@ -1,0 +1,32 @@
+/*
+ * FREE PLAY hub backdrop: an arcade carpet behind the game cards. backdrop.js draws it and adds the elements.
+ * This file loads on the hub only, so the page background below doesn't reach the games. The cards' own
+ * background (.row in hub.css) lets the carpet show faintly without putting it behind their text as noise.
+ */
+
+/* The same base as shared/crt.css, plus a broad wash of light falling from the sign at the top of the page.
+   The wash is in page coordinates, so it scrolls away with the sign. */
+html {
+  background:
+    radial-gradient(ellipse 60% 440px at 32% 0, rgba(255, 61, 160, 0.1), transparent) no-repeat,
+    radial-gradient(ellipse 60% 440px at 68% 0, rgba(0, 229, 255, 0.08), transparent) no-repeat,
+    radial-gradient(ellipse 90% 70% at 50% 40%, #141b3c 0%, var(--screen) 45%, var(--room) 100%) fixed,
+    var(--room);
+}
+
+.carpet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.carpet canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  image-rendering: pixelated;
+}
+.carpet-lamp { opacity: 0; }

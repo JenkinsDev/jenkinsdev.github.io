@@ -77,7 +77,7 @@
     const list = $("list");
     GAMES.forEach((g, i) => {
       const li = document.createElement("li");
-      li.className = "row" + (g.live ? " live" : "") + (g.teaser ? " locked" : "");
+      li.className = "row" + (g.live ? " live dark" : "") + (g.teaser ? " locked" : "");
       li.style.setProperty("--accent", g.color);
       li.innerHTML = `
         <div class="preview"><canvas class="thumb" width="64" height="48" aria-hidden="true"></canvas>
@@ -86,7 +86,16 @@
         ${g.teaser ? "" : `<div class="stats">${STAT_NAMES.map((s, k) => `<div class="stat"><span>${s}</span>${barHtml(g.stats[k], s.toLowerCase())}</div>`).join("")}</div>`}
         ${g.live ? '<a class="fp-btn"></a>' : '<p class="row-soon">Coming soon</p>'}`;
       // the teaser stays a mystery: no name, tags or stats until it's built
-      li.querySelector(".row-name").textContent = g.teaser ? "?" : g.name;
+      const name = li.querySelector(".row-name");
+      name.textContent = g.teaser ? "?" : g.name;
+      // the lit tube over the name (hub.css draws it from data-name); a game that isn't live stays unlit
+      if (g.live) {
+        const lit = document.createElement("span");
+        lit.className = "lit";
+        lit.dataset.name = g.name;
+        lit.setAttribute("aria-hidden", "true");
+        name.append(lit);
+      }
       li.querySelector(".row-players").innerHTML = g.teaser ? "" : tagHtml(g);
       if (!g.teaser) li.querySelector(".row-players").setAttribute("aria-label", playersText(g));
       li.querySelector(".row-hook").textContent = g.hook;
@@ -151,6 +160,21 @@
     }
     wake();
   });
+  // Each card's tube strikes the first time its name scrolls into view, one after another, and then stays lit.
+  // The cards on screen at load wait for the big sign to come on first.
+  let opening = 500;
+  const striker = new IntersectionObserver((entries) => {
+    let delay = opening;
+    opening = 0;
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const card = entry.target.closest(".row");
+      card.style.setProperty("--strike", delay + "ms");
+      card.classList.replace("dark", "strike");
+      striker.unobserve(entry.target);
+      delay += 110;
+    }
+  });
   function refresh() {
     cancelAnimationFrame(raf); raf = 0; lastFrame = 0;
     for (const s of screens) { s.dirty = true; s.last = 0; }
@@ -160,6 +184,7 @@
   buildList();
   FP.muteButton($("mute"));
   screens.forEach((s) => observer.observe(s.el));
+  document.querySelectorAll(".row.dark .row-name").forEach((el) => striker.observe(el));
   motion.addEventListener("change", refresh);
   canHover.addEventListener("change", () => {
     screens.forEach((s) => { s.hovered = false; s.time = 0; s.last = 0; s.dirty = true; });

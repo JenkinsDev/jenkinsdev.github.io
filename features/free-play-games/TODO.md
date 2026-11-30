@@ -87,3 +87,6 @@
 - [x] Mirror Maze: `live: true` at the owner's request (2026-11-30)
 - [ ] Mirror Maze: owner's answers to the open questions in the notes (dial-style dragging, the art, is Hard beatable, three bounces or four)
 - [ ] Mirror Maze proposals, not built: prisms that split the beam, glass that bends it, a solo mode against the clock
+- [x] Hub look (2026-11-30, owner's request): FREE PLAY is a neon tube sign (`sign.css`, `sign.js`), the background is a pixel arcade carpet (`backdrop.js`, `backdrop.css`, hub only), and each card's name is a neon tube in the game's colour (lit = playable). Checked in Chromium at 390×844, 844×390, 820×1180, 1180×820 and 1440×900
+- [ ] Hub look: owner to check on a real iPad and phone (Safari). Open questions for them: is the carpet the right brightness, and should the card frame stay hover-only
+- [ ] Ask the owner: give the site header's FREE PLAY button (`layouts/partials/`) the neon treatment too?

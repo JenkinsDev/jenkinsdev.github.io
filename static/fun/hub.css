@@ -1,6 +1,5 @@
 /* FREE PLAY: one game, one card, one PLAY link at every screen size. */
 .top { position: relative; padding: 28px 72px 0; text-align: center; }
-.title { margin: 0; font: 400 clamp(2.4rem, 9vw, 4.6rem)/1 var(--font-title); }
 .mute { position: absolute; top: 16px; right: 16px; }
 main { width: 100%; max-width: 1280px; margin: 0 auto; padding: 28px clamp(16px, 3vw, 32px) 0; }
 
@@ -9,8 +8,15 @@ main { width: 100%; max-width: 1280px; margin: 0 auto; padding: 28px clamp(16px,
 .tag.p2 { background: var(--cyan); }
 .thumb { display: block; width: 100%; height: auto; image-rendering: pixelated; border-radius: 2px; }
 .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; }
+
+/* Each card is a small sign box from the same shop as the big sign: a dark board with a quiet border, and
+   the game's name as a neon tube in the game's colour. A lit tube means the game can be played. */
 .row {
   --accent: var(--sun);
+  --core: #fff;
+  --unlit: #7a829c;
+  position: relative;
+  z-index: 0; /* own stacking context: the light on the board sits under the card's content */
   min-width: 0;
   display: grid;
   grid-template-rows: auto 1fr auto 52px;
@@ -18,24 +24,137 @@ main { width: 100%; max-width: 1280px; margin: 0 auto; padding: 28px clamp(16px,
   gap: 16px;
   padding: 14px;
   border: 1px solid var(--line);
-  border-top: 3px solid var(--accent);
-  border-radius: 4px;
-  background: rgba(5, 6, 12, 0.6);
+  border-radius: 6px;
+  background: rgba(6, 7, 14, 0.85); /* the carpet shows faintly through a card, never as noise behind its text */
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
 }
-.row.live { border-color: var(--accent); }
+@supports (color: color-mix(in srgb, red, blue)) {
+  .row {
+    --core: color-mix(in srgb, var(--accent), #fff 88%);
+    --unlit: color-mix(in srgb, var(--accent), #7a829c 65%);
+  }
+  .row.live { border-color: color-mix(in srgb, var(--accent), #0a0b14 62%); }
+}
+
+/* Four bolts hold the board up, as on the big sign. */
+.row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 7px 7px, #39415f 2.2px, transparent 2.8px),
+    radial-gradient(circle at calc(100% - 7px) 7px, #39415f 2.2px, transparent 2.8px),
+    radial-gradient(circle at 7px calc(100% - 7px), #39415f 2.2px, transparent 2.8px),
+    radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), #39415f 2.2px, transparent 2.8px);
+}
+
+/* A tube round the whole card, drawn once and kept dark. It lights for the card under the pointer or with
+   keyboard focus. Lit on every card at once it drowned the previews, so at rest only the name is lit. */
+.row.live::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 2px solid var(--core);
+  border-radius: 7px;
+  box-shadow: 0 0 0 1px var(--accent), inset 0 0 0 1px var(--accent), 0 0 14px var(--accent);
+  opacity: 0;
+  pointer-events: none;
+}
 .row .preview { grid-area: thumb; align-self: start; min-width: 0; }
-.row .info { grid-area: info; min-width: 0; }
-.row-name { margin: 0; font: 400 clamp(1.25rem, 1.6vw, 1.5rem)/1.1 var(--font-sign); color: var(--accent); }
-.row-players { display: flex; gap: 4px; margin: 8px 0 0; }
+.row .info { position: relative; grid-area: info; min-width: 0; }
+
+/* The name, built like the big sign's tubes. The heading's own text is the unlit glass. Over it sits the lit
+   stack: an aria-hidden span whose two layers repeat the name from data-name (so it is in the page once),
+   a blurred bloom underneath and coloured glass around a near-white core on top. The 1px ring is drawn with
+   unblurred shadows, which keeps the stroke even and the ends round at this size. */
+.row-name {
+  position: relative;
+  margin: 0;
+  font: 300 2rem/1.15 "Dosis", "Avenir Next Condensed", "Arial Narrow", sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--unlit);
+  text-shadow: 1px 0, -1px 0, 0 1px, 0 -1px;
+}
+.row-name .lit,
+.row-name .lit::before,
+.row-name .lit::after { position: absolute; inset: 0; pointer-events: none; }
+.row-name .lit::before,
+.row-name .lit::after { content: attr(data-name); }
+.row-name .lit::before {
+  color: transparent;
+  text-shadow: 0 0 5px var(--accent), 0 0 12px var(--accent), 0 0 26px var(--accent);
+  opacity: 0.8;
+}
+.row-name .lit::after {
+  color: var(--core);
+  text-shadow:
+    1px 0 var(--accent), -1px 0 var(--accent), 0 1px var(--accent), 0 -1px var(--accent),
+    0.7px 0.7px var(--accent), -0.7px 0.7px var(--accent),
+    0.7px -0.7px var(--accent), -0.7px -0.7px var(--accent),
+    0 0 3px var(--accent);
+}
+
+/* Light from the tube on the board, brightest under the start of the name. It needs a see-through accent,
+   so browsers without color-mix go without. */
+.info::before {
+  --light: transparent;
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -46px;
+  left: -14px;
+  right: -14px;
+  height: 150px;
+  background: radial-gradient(ellipse 58% 50% at 32% 50%, var(--light), transparent);
+  pointer-events: none;
+}
+@supports (color: color-mix(in srgb, red, blue)) {
+  .info::before { --light: color-mix(in srgb, var(--accent) 20%, transparent); }
+}
+.row:not(.live) .lit,
+.row:not(.live) .info::before { display: none; }
+
+.row-players { display: flex; gap: 4px; margin: 10px 0 0; }
 .row-hook { margin: 8px 0 0; font-size: 1.25rem; line-height: 1.15; }
 .stats { grid-area: stats; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px 8px; font-size: 0.95rem; }
-.stat { display: grid; gap: 3px; }
+.stat { display: grid; gap: 4px; }
 .bar { display: flex; gap: 3px; }
-.bar i { min-width: 0; flex: 1; height: 8px; background: #232a44; }
+.bar i { min-width: 0; flex: 1; height: 6px; border-radius: 3px; background: #1d2238; }
 .bar i.on { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+.row:not(.live) .bar i.on { background: var(--unlit); box-shadow: none; }
 .row .fp-btn, .row-soon { grid-area: go; }
 .row-soon { display: flex; align-items: center; margin: 0; color: var(--muted); font-size: 1.1rem; }
 .row.locked .thumb { opacity: 0.5; }
+
+/* Cards come on: hub.js marks a live card "dark" and swaps that for "strike" the first time its name
+   scrolls into view. Only opacity changes, in hard steps, so the blurred layers are never redrawn. */
+@media (prefers-reduced-motion: no-preference) {
+  .row.dark .lit,
+  .row.dark .info::before { opacity: 0; }
+  .row.strike .lit,
+  .row.strike .info::before { animation: card-strike 0.6s step-end var(--strike, 0s) backwards; }
+  .row-name .lit::before,
+  .row.live::after { transition: opacity 0.15s ease; }
+}
+@keyframes card-strike {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  22% { opacity: 0; }
+  46% { opacity: 0.65; }
+  56% { opacity: 0.1; }
+  72%, 100% { opacity: 1; }
+}
+/* The card under the pointer, or holding keyboard focus, turns up: full bloom and the frame tube.
+   The :has rule stands alone so a browser without it only loses that rule. */
+@media (hover: hover) {
+  .row:hover .lit::before,
+  .row.live:hover::after { opacity: 1; }
+}
+.row:has(:focus-visible) .lit::before,
+.row.live:has(:focus-visible)::after { opacity: 1; }
 
 @media (min-width: 1180px) {
   .list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -54,12 +173,11 @@ main { width: 100%; max-width: 1280px; margin: 0 auto; padding: 28px clamp(16px,
     grid-template-areas: "thumb" "info" "go";
     gap: 8px;
     padding: 8px;
-    border: 2px solid var(--line);
-    border-top: 3px solid var(--accent);
   }
-  .row.live { border-color: var(--line); border-top-color: var(--accent); }
   .row .stats, .row .preview-replay { display: none; }
-  .row-name { font-size: 1.05rem; line-height: 1.05; }
+  .row-name { font-size: clamp(1.25rem, 5.1vw, 1.75rem); line-height: 1.1; letter-spacing: 0.06em; }
+  .row::before { display: none; } /* no room for bolts beside the scene */
+  .info::before { top: -30px; left: -8px; right: -8px; height: 100px; }
   .row-players { margin: 6px 0 0; }
   .row-hook { margin: 6px 0 0; font-size: 1.02rem; line-height: 1.1; color: var(--soft); }
   .row .fp-btn { min-height: 44px; padding-inline: 8px; }
@@ -79,6 +197,4 @@ footer { padding: 28px 16px 24px; text-align: center; }
 }
 .preview-replay:hover { color: var(--text); background: #182038; }
 .preview-replay:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
-.preview:focus-within { box-shadow: 0 0 0 1px var(--accent); }
-@media (hover: hover) { .live:hover .preview { box-shadow: 0 0 0 1px var(--accent); } }
 @media (prefers-reduced-motion: reduce) { .preview-replay { display: none; } }
