@@ -4,10 +4,35 @@
 
 /* ---------- title ---------- */
 .title-screen { display: grid; gap: 22px; justify-items: center; text-align: center; padding-top: 2vh; }
-.logo { margin: 0; display: grid; gap: 4px; font: 400 clamp(2.4rem, 9vw, 4.4rem)/0.95 var(--font-title); }
-.logo .up { color: var(--green); text-shadow: 3px 3px 0 #0b5a2c; }
-.logo .down { color: var(--red); text-shadow: 3px 3px 0 #6b0d16; }
-.logo .or { font: 1.6rem var(--font-screen); color: var(--soft); }
+/* The name is two neon tubes (.fp-neon in crt.css), HIGHER green over LOWER red, with a plain "or" between.
+   Its size is the height the other rows leave spare, between a floor and 5rem, so a big name never pushes
+   PLAY off a screen it would otherwise fit on. The px are those rows (wider screens, then phones); 2.36 is
+   the name's height in em: two lines and the "or".
+   FP.neon() repeats the heading inside .bloom and .core, which must lay out exactly as the heading does. */
+.logo { margin: 0; font-size: clamp(4rem, (100svh - 608px) / 2.36, 5rem); line-height: 1; }
+html[data-layout="phone"] .logo { font-size: clamp(2.5rem, min(16.5vw, (100svh - 660px) / 2.36), 5rem); }
+.logo, .logo .bloom, .logo .core { display: grid; justify-content: center; justify-items: start; gap: 4px; }
+.logo .up { --tube: var(--green); }
+.logo .down { --tube: var(--red); }
+.logo .up, .logo .down { display: flex; align-items: baseline; gap: 0.2em; }
+.logo .or {
+  justify-self: center;
+  font: clamp(1rem, 0.36em, 1.8rem) var(--font-screen);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--soft);
+  text-shadow: none;
+}
+.logo .fp-neon-lit .or { visibility: hidden; } /* not a tube: the heading's own "or" is the one you see */
+/* The triangles are tubes too, as tall as the capitals. 1 unit of the viewBox is 0.01em; the stroke widths are
+   the letters': a 0.05em stem (.wire) inside glass one --ring thicker each side (.glass). */
+.logo .tri { flex: none; width: 0.78em; height: 0.73em; overflow: visible; fill: none; stroke-linejoin: round; }
+.logo .tri path { vector-effect: non-scaling-stroke; stroke: var(--unlit); stroke-width: 0.05em; }
+.logo .tri .glass { stroke-width: calc(0.05em + 2 * var(--ring)); }
+.logo .bloom .tri { filter: drop-shadow(0 0 0.14em var(--tube)) drop-shadow(0 0 0.34em var(--tube)); }
+.logo .bloom .glass { stroke: none; }
+.logo .bloom .wire, .logo .core .glass { stroke: var(--tube); }
+.logo .core .wire { stroke: var(--core); }
 .lede { margin: 0; max-width: 34ch; color: var(--soft); }
 .option { display: grid; gap: 8px; width: 100%; max-width: 760px; }
 .play { min-width: 220px; }

@@ -2,9 +2,9 @@
 .screen[hidden], [hidden] { display: none !important; }
 .screen { min-height: calc(100dvh - 88px); }
 .setup, .over { display: grid; justify-items: center; align-content: center; text-align: center; gap: 20px; max-width: 760px; margin: auto; }
-.logo { margin: 0; color: #ff8c42; font: 400 clamp(2.6rem, 10vw, 4.4rem)/0.95 var(--font-title); text-shadow: 3px 3px 0 #6b2a05, 0 0 18px rgba(255, 140, 66, 0.45); }
+.logo { margin: 0; font-size: clamp(2.6rem, min(15vw, 10vh), 5rem); line-height: 1; } /* the neon tube itself is .fp-neon in crt.css */
 .lede, #mode-rule, .match-rule { margin: 0; color: var(--soft); font-size: 1.3rem; }
-.lede { max-width: 40ch; }
+.lede { max-width: 44ch; text-wrap: balance; }
 .option { display: grid; gap: 8px; width: 100%; }
 .option[hidden] { display: none; }
 #modes { display: grid; grid-template-columns: 1fr 1fr; max-width: 320px; width: 100%; margin: auto; }
@@ -78,10 +78,14 @@ html[data-layout=phone] .score b { font-size: 1.4rem; }
 @media (max-height: 500px) {
   .tw { padding-bottom: 4px; }
   .setup { grid-template-columns: 1fr 1fr; gap: 8px 20px; max-width: 800px; }
-  .logo { font-size: 2rem; }
-  .setup .controls, .setup #play { grid-column: 1 / -1; }
+  .setup .logo, .setup .lede, .setup #level-option { grid-column: 1; }
+  .setup .logo { align-self: end; }
+  .setup #level-option { align-self: center; }
+  .setup .option:has(#modes) { grid-column: 2; grid-row: 1 / 3; }
+  .setup .controls { grid-column: 2; grid-row: 3; }
+  .setup #level-option[hidden] ~ .controls, .setup #play { grid-column: 1 / -1; }
   .setup #play { padding-block: 7px; min-height: 44px; }
-  .setup .match-rule { display: none; }
+  .setup .match-rule, .setup .keys { display: none; }
   .playing { height: calc(100dvh - 76px); gap: 3px; }
   .score { padding: 3px 8px; }
   #banner { font-size: 1.1rem; min-height: 1em; }
@@ -89,7 +93,6 @@ html[data-layout=phone] .score b { font-size: 1.4rem; }
 }
 @media (max-height: 900px) and (min-width: 760px) {
   .setup { gap: 14px; }
-  .logo { font-size: clamp(2.4rem, 7vh, 3.6rem); }
   .lede { font-size: 1.15rem; }
 }
 

@@ -8,7 +8,11 @@
 
 /* ---------- title + over ---------- */
 .title-screen, .over-screen { display: grid; gap: 20px; justify-items: center; align-content: center; text-align: center; max-width: 760px; margin: 0 auto; }
-.logo { margin: 0; font: 400 clamp(2.6rem, 10vw, 4.4rem)/0.95 var(--font-title); color: var(--orange); text-shadow: 4px 4px 0 #6b2a05; }
+/* The name is a neon tube (.fp-neon in crt.css). Its size is the height the other rows leave spare, between a
+   floor and 5rem, so a big name never pushes PLAY off a screen it would otherwise fit on.
+   The px are those rows at their tallest (1P, with a fastest draw to show): wider screens, then phones. */
+.logo { margin: 0; font-size: clamp(4rem, 100svh - 708px, 5rem); line-height: 1; }
+html[data-layout="phone"] .logo { font-size: clamp(2.75rem, min(14.5vw, 100svh - 726px), 5rem); }
 .lede { margin: 0; max-width: 38ch; color: var(--soft); font-size: 1.3rem; }
 .lede b { color: var(--red); font-family: var(--font-sign); }
 .option { display: grid; gap: 8px; width: 100%; }

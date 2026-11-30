@@ -120,7 +120,92 @@ body::after {
 }
 .chip small { display: block; color: var(--muted); font-size: 0.95rem; }
 @media (hover: hover) and (pointer: fine) { .chip:hover { border-color: #4a5580; color: #fff; } }
-.chip[aria-pressed="true"] { border-color: var(--accent, var(--sun)); color: #fff; background: color-mix(in srgb, var(--accent, var(--sun)), #05060c 85%); }
+/* The chosen chip is lit: its border is a neon tube in the game's colour (near-white core, coloured glass
+   either side, a little bloom). The shadows are static; nothing here animates them. */
+.chip[aria-pressed="true"] {
+  --lit: var(--accent, var(--sun));
+  border-color: var(--lit);
+  color: #fff;
+  background: #14121c;
+  box-shadow: 0 0 0 1px var(--lit), inset 0 0 0 1px var(--lit), 0 0 12px var(--lit);
+}
+@supports (color: color-mix(in srgb, red, blue)) {
+  .chip[aria-pressed="true"] {
+    border-color: color-mix(in srgb, var(--lit), #fff 85%);
+    background: color-mix(in srgb, var(--lit), #05060c 85%);
+    box-shadow:
+      0 0 0 1px var(--lit), inset 0 0 0 1px var(--lit),
+      0 0 12px color-mix(in srgb, var(--lit) 60%, transparent),
+      inset 0 0 10px color-mix(in srgb, var(--lit) 22%, transparent);
+  }
+}
+
+/* Neon tube lettering: put class "fp-neon" on a heading (the setup screen's logo). The heading's own text is
+   the unlit glass. FP.neon(), which FP.shell() runs, lays an aria-hidden stack over it that repeats the text
+   twice: a blurred bloom, then coloured glass around a near-white core. The stack must lay its text out
+   exactly as the heading does, so a heading that is a grid or flex box needs the same on .bloom and .core.
+   --tube is the colour: the game's --accent unless set, and a child span may set its own.
+   Lengths are in em so the tube keeps its proportions from 1.5rem to 5rem. */
+.fp-neon {
+  --tube: var(--accent, var(--sun));
+  position: relative;
+  z-index: 0; /* own stacking context: the light on the wall sits under the letters */
+  font-family: "Dosis", "Avenir Next Condensed", "Arial Narrow", sans-serif;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.fp-neon,
+.fp-neon * {
+  --core: #fff;
+  --unlit: #7a829c;
+  --ring: max(1px, 0.028em);
+  --diag: calc(0.7 * var(--ring));
+  --back: calc(-1 * var(--ring));
+  --back-diag: calc(-0.7 * var(--ring));
+  color: var(--unlit);
+  text-shadow: /* eight ways round, so the glass is an even ring with round ends */
+    var(--ring) 0, var(--back) 0, 0 var(--ring), 0 var(--back),
+    var(--diag) var(--diag), var(--back-diag) var(--diag), var(--diag) var(--back-diag), var(--back-diag) var(--back-diag);
+}
+@supports (color: color-mix(in srgb, red, blue)) {
+  .fp-neon,
+  .fp-neon * {
+    --core: color-mix(in srgb, var(--tube), #fff 88%);
+    --unlit: color-mix(in srgb, var(--tube), #7a829c 65%);
+  }
+}
+.fp-neon-lit,
+.fp-neon-lit .bloom,
+.fp-neon-lit .core { position: absolute; inset: 0; pointer-events: none; }
+.fp-neon-lit .bloom { opacity: 0.8; }
+.fp-neon-lit .bloom,
+.fp-neon-lit .bloom * {
+  color: transparent;
+  text-shadow: 0 0 0.14em var(--tube), 0 0 0.34em var(--tube), 0 0 0.8em var(--tube);
+}
+.fp-neon-lit .core,
+.fp-neon-lit .core * {
+  color: var(--core);
+  text-shadow:
+    var(--ring) 0 var(--tube), var(--back) 0 var(--tube), 0 var(--ring) var(--tube), 0 var(--back) var(--tube),
+    var(--diag) var(--diag) var(--tube), var(--back-diag) var(--diag) var(--tube),
+    var(--diag) var(--back-diag) var(--tube), var(--back-diag) var(--back-diag) var(--tube),
+    0 0 0.09em var(--tube);
+}
+/* The tube strikes on each time its screen is shown. Only the stack's opacity changes, in hard steps, so
+   the blurred shadows are never redrawn. */
+@media (prefers-reduced-motion: no-preference) {
+  .fp-neon-lit { animation: fp-strike 0.6s step-end 0.12s backwards; }
+}
+@keyframes fp-strike {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  22% { opacity: 0; }
+  46% { opacity: 0.65; }
+  56% { opacity: 0.1; }
+  72%, 100% { opacity: 1; }
+}
 
 /* A lively setup screen: add class "fp-lively" to the title section and "rise" (with style="--i:n")
    to each row. Rows build in from the top, a choice pops when picked, the main button breathes.

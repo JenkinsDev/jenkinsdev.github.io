@@ -3,8 +3,13 @@
 .screen[hidden], [hidden] { display: none !important; }
 .screen { min-height: calc(100dvh - 48px - max(10px, env(safe-area-inset-top)) - 10px); }
 .setup, .over { display: grid; justify-items: center; align-content: center; text-align: center; gap: 16px; max-width: 680px; margin: auto; padding-bottom: 12px; }
-.logo { margin: 0; color: #7eb8ff; font: 400 clamp(2.4rem, 7vh, 3.8rem)/.95 var(--font-title); text-shadow: 3px 3px #1a3a66; }
-.lede, #mode-rule, .match-rule { margin: 0; color: var(--soft); font-size: 1.15rem; }
+/* .rl's bottom padding sits below the setup screen, so it comes off the height the screen fills */
+.setup {
+  min-height: calc(100dvh - 58px - max(10px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
+  gap: clamp(9px, 4vh - 21px, 16px); /* full 16px from 925px tall, closing up on shorter screens */
+}
+.logo { margin: 0; font-size: clamp(2rem, min(11.5vw, 9.5vh), 5rem); line-height: 1; } /* the neon tube itself is .fp-neon in crt.css */
+.lede, #mode-rule, .match-rule { margin: 0; color: var(--soft); font-size: 1.15rem; text-wrap: balance; }
 .option { display: grid; gap: 8px; width: 100%; }
 #modes { display: grid; grid-template-columns: 1fr 1fr; width: 260px; margin: auto; }
 #levels { display: grid; grid-template-columns: repeat(4, 1fr); }
@@ -150,7 +155,6 @@ html.rl-mobile .meta { font-size: 0.75rem; }
 html.rl-mobile #timer { font-size: 1.35rem; min-width: 4.2ch; }
 html.rl-mobile #banner { font-size: 0.78rem; min-height: 16px; }
 html.rl-mobile .playing { gap: 3px; }
-html.rl-mobile .logo { font-size: clamp(2rem, 9vw, 2.8rem); }
 html.rl-mobile .lede, html.rl-mobile #mode-rule, html.rl-mobile .match-rule { font-size: 1.05rem; }
 html.rl-mobile .over h2 { font-size: 1.8rem; }
 html.rl-mobile #final-score { font-size: 1.25rem; }
@@ -184,9 +188,18 @@ html.rl-mobile[data-orient="portrait"] .rl.two .vs { font-size: 0.58rem; padding
 
 @media (max-height: 500px) {
   .rl { padding-bottom: max(4px, env(safe-area-inset-bottom)); }
-  .setup { grid-template-columns: 1fr 1fr; gap: 8px 16px; max-width: 860px; }
-  .logo { font-size: 2rem; }
-  .setup .controls, .setup #play, .setup #world-option { grid-column: 1 / -1; }
+  /* Setup in two columns: name, description, computer and controls on the left; players, world and PLAY on the right. */
+  .setup { grid-template-columns: 1fr 1fr; gap: 8px 16px; max-width: 860px; padding-bottom: 0; }
+  .setup .logo, .setup .lede, .setup #level-option, .setup .controls { grid-column: 1; }
+  .setup .option:has(#modes) { grid-column: 2; grid-row: 1 / 3; }
+  .setup #world-option { grid-column: 2; grid-row: 3; }
+  .setup #level-option[hidden] ~ #world-option { grid-column: 1 / -1; }
+  .setup #play { grid-column: 2; grid-row: 4; align-self: center; }
+  .setup .option { gap: 4px; }
+  /* each row of chips shares one line where it fits, and wraps on the narrowest phones */
+  html.rl-mobile .setup #levels, html.rl-mobile .setup #worlds { display: flex; }
+  .setup .chip { flex: 1 1 0; min-height: 44px; }
+  .setup .control-card { padding: 6px 10px; gap: 4px; }
   .setup .match-rule, .setup .keys { display: none; }
   .playing { gap: 3px; }
   #banner { font-size: 0.85rem; min-height: 18px; }

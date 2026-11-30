@@ -26,7 +26,7 @@
 }
 .setup-head, .setup-show, .setup-panel { display: grid; gap: 10px; min-width: 0; }
 .setup-panel { justify-items: center; }
-.logo { margin: 0; color: var(--accent); font: 400 clamp(2.2rem, 7vh, 3.4rem)/0.95 var(--font-title); text-shadow: 3px 3px #2c4a0a; }
+.logo { margin: 0; font-size: clamp(2.8rem, 9vh, 4.4rem); line-height: 1; } /* the neon tube itself is .fp-neon in crt.css */
 .lede { margin: 0; color: var(--soft); font-size: 1.2rem; text-wrap: balance; }
 .option { display: grid; gap: 6px; width: 100%; min-width: 0; }
 .pair { display: grid; grid-template-columns: 2fr 3fr; gap: 12px; width: 100%; }
@@ -55,7 +55,16 @@
   transition: border-color 0.12s ease, color 0.12s ease, background-color 0.12s ease;
 }
 .track-card canvas { width: 100%; max-width: 96px; height: auto; opacity: 0.6; transition: opacity 0.12s ease; }
-.track-card[aria-pressed="true"] { border-color: var(--accent); color: #fff; background: color-mix(in srgb, var(--accent), #05060c 85%); }
+/* the chosen track is lit like a chosen chip (crt.css) */
+.track-card[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--accent), #fff 85%);
+  color: #fff;
+  background: color-mix(in srgb, var(--accent), #05060c 85%);
+  box-shadow:
+    0 0 0 1px var(--accent), inset 0 0 0 1px var(--accent),
+    0 0 12px color-mix(in srgb, var(--accent) 60%, transparent),
+    inset 0 0 10px color-mix(in srgb, var(--accent) 22%, transparent);
+}
 .track-card[aria-pressed="true"] canvas { opacity: 1; }
 @media (hover: hover) and (pointer: fine) { .track-card:hover { border-color: #4a5580; color: #fff; } }
 
@@ -78,6 +87,7 @@
   .setup-show { grid-column: 1; grid-row: 1 / 5; align-self: center; }
   .setup-head { grid-column: 2; grid-row: 2; }
   .setup-panel { grid-column: 2; grid-row: 3; gap: 14px; }
+  .logo { font-size: clamp(2.3rem, min(100vh - 562px, 7.4vw), 5.5rem); } /* as big as the column and the window allow */
 }
 
 /* ---------- over ---------- */
@@ -145,7 +155,8 @@ body:has(.playing:not([hidden])) { overflow: hidden; overscroll-behavior: none; 
 /* ---------- phones ---------- */
 html[data-layout="phone"] .sc { padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right)); }
 html[data-layout="phone"] .setup { gap: 8px; }
-html[data-layout="phone"] .logo { font-size: clamp(1.9rem, 9vw, 2.4rem); }
+html[data-layout="phone"] .setup-show, html[data-layout="phone"] .setup-panel { gap: 8px; }
+html[data-layout="phone"] .logo { font-size: clamp(2.4rem, 12vw, 4.4rem); }
 html[data-layout="phone"] .lede { font-size: 1.05rem; }
 html[data-layout="phone"] .setup .chip { font-size: 1.05rem; }
 html[data-layout="phone"] .control-card { padding: 8px; gap: 4px; }
@@ -163,7 +174,7 @@ html[data-layout="phone"] #banner { font-size: 0.85rem; }
   .setup-head { grid-column: 2; }
   .setup-panel { grid-column: 2; gap: 6px; }
   .setup .controls, .setup .lede, .setup #track-label, .track-card canvas { display: none; }
-  .logo { font-size: 1.6rem; }
+  .logo, html[data-layout="phone"] .logo { font-size: clamp(2.2rem, 11.5vh, 3rem); }
   .chip, .track-card { min-height: 44px; }
   .playing { grid-template-columns: 96px minmax(0, 1fr) 96px; grid-template-rows: auto minmax(0, 1fr); gap: 4px 8px; }
   .playing .scoreboard { grid-column: 1 / -1; }
