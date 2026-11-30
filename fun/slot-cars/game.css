@@ -13,25 +13,81 @@
 .screen { min-height: calc(100dvh - var(--bar) - 10px); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
-/* ---------- setup and over ---------- */
-.setup, .over {
+/* ---------- setup ---------- */
+.setup {
   display: grid;
-  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
   align-content: center;
-  gap: 14px;
-  max-width: 640px;
+  gap: 12px;
+  max-width: 560px;
   margin: auto;
   padding-bottom: 12px;
   text-align: center;
 }
-.logo { margin: 0; color: var(--accent); font: 400 clamp(2.4rem, 8vh, 3.8rem)/0.95 var(--font-title); text-shadow: 3px 3px #2c4a0a; }
-.lede { margin: 0; color: var(--soft); font-size: 1.2rem; }
-.option { display: grid; gap: 8px; width: 100%; }
-#modes { display: grid; grid-template-columns: 1fr 1fr; width: 260px; margin: auto; }
-#levels { display: grid; grid-template-columns: repeat(4, 1fr); }
-#laps { display: grid; grid-template-columns: repeat(3, 1fr); width: 260px; margin: auto; }
-#levels .chip { padding-inline: 6px; }
+.setup-head, .setup-show, .setup-panel { display: grid; gap: 10px; min-width: 0; }
+.setup-panel { justify-items: center; }
+.logo { margin: 0; color: var(--accent); font: 400 clamp(2.2rem, 7vh, 3.4rem)/0.95 var(--font-title); text-shadow: 3px 3px #2c4a0a; }
+.lede { margin: 0; color: var(--soft); font-size: 1.2rem; text-wrap: balance; }
+.option { display: grid; gap: 6px; width: 100%; min-width: 0; }
+.pair { display: grid; grid-template-columns: 2fr 3fr; gap: 12px; width: 100%; }
+.setup .chips { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.setup .chip { padding-inline: 4px; }
 #play { min-width: 240px; }
+
+/* The demo: the chosen track, live. */
+.demo { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border: 2px solid var(--line); border-radius: 6px; background: #17452b; }
+.demo canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
+.demo-name { position: absolute; left: 8px; top: 8px; padding: 4px 8px; border-radius: 3px; background: rgba(5, 6, 12, 0.78); color: var(--accent); font: 400 0.8rem/1 var(--font-sign); letter-spacing: 0.06em; text-transform: uppercase; }
+
+.tracks { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.track-card {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 6px 4px;
+  border: 2px solid var(--line);
+  border-radius: 4px;
+  background: rgba(5, 6, 12, 0.6);
+  color: var(--soft);
+  font: 1.1rem/1 var(--font-screen);
+  cursor: pointer;
+  transition: border-color 0.12s ease, color 0.12s ease, background-color 0.12s ease;
+}
+.track-card canvas { width: 100%; max-width: 96px; height: auto; opacity: 0.6; transition: opacity 0.12s ease; }
+.track-card[aria-pressed="true"] { border-color: var(--accent); color: #fff; background: color-mix(in srgb, var(--accent), #05060c 85%); }
+.track-card[aria-pressed="true"] canvas { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .track-card:hover { border-color: #4a5580; color: #fff; } }
+
+/* Computer levels: one more pip lit for each step up. */
+.chip.level { display: grid; justify-items: center; align-content: center; gap: 5px; }
+.pips { display: flex; gap: 3px; }
+.pip { width: 7px; height: 4px; background: var(--line); }
+.chip.level[aria-pressed="true"] .pip.on { background: var(--accent); }
+.pip.on { background: var(--muted); }
+
+/* Motion: the screen builds in from the top, a choice pops, PLAY breathes. */
+@media (prefers-reduced-motion: no-preference) {
+  .rise { animation: sc-rise 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 50ms); }
+  .setup :is(.chip, .track-card)[aria-pressed="true"] { animation: sc-pop 0.18s ease-out; }
+  .demo.swap canvas, .playing .stage canvas { animation: sc-fade 0.3s ease-out; }
+  #play { animation: sc-rise 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s both, sc-breathe 2.4s ease-in-out 0.8s infinite; }
+}
+@keyframes sc-rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes sc-pop { 50% { transform: scale(1.06); } }
+@keyframes sc-fade { from { opacity: 0; } }
+@keyframes sc-breathe { 50% { filter: brightness(1.14); } }
+
+/* Wide screens: the track on the left, the choices on the right. */
+@media (min-width: 900px) and (min-height: 521px) {
+  .setup { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; gap: 14px 32px; max-width: 1160px; }
+  .setup-show { grid-column: 1; grid-row: 1 / 5; align-self: center; }
+  .setup-head { grid-column: 2; grid-row: 2; }
+  .setup-panel { grid-column: 2; grid-row: 3; gap: 14px; }
+}
+
+/* ---------- over ---------- */
+.over { display: grid; justify-items: center; align-content: center; gap: 14px; max-width: 640px; margin: auto; padding-bottom: 12px; text-align: center; }
 .over-title { margin: 0; color: var(--accent); font: 400 2.4rem/1.05 var(--font-title); }
 .over-times { margin: 0; color: var(--soft); font-size: 1.3rem; white-space: pre-line; }
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
@@ -94,9 +150,11 @@ body:has(.playing:not([hidden])) { overflow: hidden; overscroll-behavior: none; 
 
 /* ---------- phones ---------- */
 html[data-layout="phone"] .sc { padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right)); }
-html[data-layout="phone"] .setup { gap: 10px; }
-html[data-layout="phone"] .logo { font-size: clamp(2.1rem, 11vw, 2.8rem); }
-html[data-layout="phone"] #levels { grid-template-columns: 1fr 1fr; }
+html[data-layout="phone"] .setup { gap: 8px; }
+html[data-layout="phone"] .logo { font-size: clamp(1.9rem, 9vw, 2.4rem); }
+html[data-layout="phone"] .lede { font-size: 1.05rem; }
+html[data-layout="phone"] .setup .chip { font-size: 1.05rem; }
+html[data-layout="phone"] .control-card { padding: 8px; gap: 4px; }
 html[data-layout="phone"] .who { gap: 6px; padding: 5px 8px; }
 html[data-layout="phone"] .who-name { font-size: 0.7rem; }
 html[data-layout="phone"] .who-lap { font-size: 0.7rem; }
@@ -106,12 +164,13 @@ html[data-layout="phone"] #banner { font-size: 0.85rem; }
 
 /* Short landscape screens (a phone on its side): pads sit either side of the track. */
 @media (max-height: 520px) and (orientation: landscape) {
-  .setup { grid-template-columns: 1fr 1fr; align-items: center; gap: 8px 16px; max-width: 860px; }
-  .setup .logo, .setup .lede, .setup #play { grid-column: 1 / -1; }
-  .setup .controls { display: none; }
-  .logo { font-size: 1.9rem; }
-  .chip { min-height: 44px; }
-  #levels { grid-template-columns: repeat(4, 1fr); }
+  .setup { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: auto 1fr; align-items: center; gap: 6px 16px; max-width: 860px; padding-bottom: 0; }
+  .setup-show { grid-column: 1; grid-row: 1 / 3; gap: 6px; }
+  .setup-head { grid-column: 2; }
+  .setup-panel { grid-column: 2; gap: 6px; }
+  .setup .controls, .setup .lede, .setup #track-label, .track-card canvas { display: none; }
+  .logo { font-size: 1.6rem; }
+  .chip, .track-card { min-height: 44px; }
   .playing { grid-template-columns: 96px minmax(0, 1fr) 96px; grid-template-rows: auto minmax(0, 1fr); gap: 4px 8px; }
   .playing .scoreboard { grid-column: 1 / -1; }
   .playing #banner { position: absolute; left: 0; right: 0; top: calc(var(--bar) + 44px); z-index: 2; pointer-events: none; text-shadow: 0 2px 0 #000; }

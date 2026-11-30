@@ -1,6 +1,7 @@
 /*
- * Slot Cars page: setup, input, the game loop, sound and saving.
- * Rules are in rules.js (SC), tracks in track.js (SCTrack), drawing in render.js (SCRender).
+ * Slot Cars page: input, the game loop, sound and saving.
+ * Rules are in rules.js (SC), tracks in track.js (SCTrack), drawing in render.js (SCRender),
+ * the setup screen and its demo in setup.js (SCSetup).
  */
 (function () {
   "use strict";
@@ -25,54 +26,13 @@
 
   FP.shell({ title: "Slot Cars" });
 
-  // ---------- setup screen ----------
-  function chips(id, key, items) {
-    const box = $(id);
-    box.innerHTML = "";
-    for (const [value, label] of items) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "chip";
-      b.dataset.value = value;
-      b.textContent = label;
-      box.append(b);
-    }
-    box.addEventListener("click", (e) => {
-      const b = e.target.closest("button");
-      if (!b) return;
-      state[key] = key === "laps" ? Number(b.dataset.value) : b.dataset.value;
-      store.set(key, state[key]);
-      FP.sfx.move();
-      syncSetup();
-    });
-  }
-  function syncSetup() {
-    for (const [id, key] of [["modes", "mode"], ["levels", "level"], ["tracks", "track"], ["laps", "laps"]]) {
-      $(id).querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.value || b.dataset.mode) === String(state[key]))));
-    }
-    $("level-option").hidden = state.mode !== "1p";
-    $("track-option").hidden = SCTrack.list().length < 2; // shown once there is a second track
-    const how = "Hold GO to speed up. Let go to brake.";
-    FP.controlCards($("control-cards"), state.mode === "1p"
-      ? [{ who: "You", how, keys: [["Space"], ["A"]] }]
-      : [{ who: "Player 1", how, keys: [["A"]] }, { who: "Player 2", how, keys: [["L"]] }]);
-  }
-  $("modes").addEventListener("click", (e) => {
-    const b = e.target.closest("button");
-    if (!b) return;
-    state.mode = b.dataset.mode;
-    store.set("mode", state.mode);
-    FP.sfx.move();
-    syncSetup();
-  });
-  chips("levels", "level", LEVELS.map((l) => [l, SC.LEVELS[l].label]));
-  chips("tracks", "track", SCTrack.list().map((t) => [t.id, t.name]));
-  chips("laps", "laps", SC.LAP_CHOICES.map((n) => [n, String(n)]));
+  // ---------- setup screen (setup.js) ----------
+  SCSetup.init(state, store);
 
   function setup() {
     state.phase = "idle";
     state.race = null;
-    syncSetup();
+    SCSetup.sync();
     FP.screens.go("title");
   }
 
@@ -164,6 +124,7 @@
     state.scene = null; // fresh tarmac: last race's tyre marks go
     release();
     FP.screens.go("play");
+    canvas.setAttribute("aria-label", "Two slot cars racing on the " + SCTrack.get(state.track).name + " track");
     layoutPads();
     resize();
     board();
@@ -221,6 +182,7 @@
 
   FP.loop((dt) => {
     const r = state.race;
+    if (FP.screens.current === "title") SCSetup.tick(dt);
     if (!r || state.phase === "idle") return;
     if (state.phase === "done") {
       state.wait += dt;
@@ -238,6 +200,7 @@
     engineNoise(r.time);
     board();
   }, () => {
+    if (FP.screens.current === "title") SCSetup.paint();
     if (!state.race || !state.scene || FP.screens.current !== "play") return;
     SCRender.paint(ctx, state.scene, state.race, { still: FP.reducedMotion });
   }).start();

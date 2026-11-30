@@ -11,8 +11,8 @@
  * line per lane. Lane 0 runs to the right of the centre line, lane 1 to the left. Each lane has its own
  * length and curvature, so a lane on the inside of a bend is shorter and tighter there.
  *
- * To add a map: add a def to DEFS. build() throws if the pieces don't meet up. Lanes should be the same
- * length (the tests check); a track with unequal lanes needs a lane swap or it favours one player.
+ * To add a map: add a loop to DEFS (see eight()). build() throws if the pieces don't meet up. The tests
+ * check that the lanes are the same length and the road only crosses itself at the bridge.
  */
 (function () {
   "use strict";
@@ -20,50 +20,55 @@
   const STEP = 0.25; // distance between samples along the centre line
   const RAD = Math.PI / 180;
 
-  // The figure 8: two straights crossing at right angles, each loop closed by two 135° bends
-  // with a short straight between them. One straight bridges over the other.
-  const R = 6; // bend radius
-  const M = 11; // far straight of each loop
-  const HALF = Math.SQRT2 * (M / 2 + R * Math.SQRT1_2); // crossing to the start of a bend
-  const SPAN = 4; // half the length of the bridge deck
+  const SPAN = 4; // half the length of a bridge deck
+  const LEAVE = -45; // heading out of the crossing, in degrees
 
-  const DEFS = [
-    {
-      id: "figure-8",
-      name: "Figure 8",
+  /**
+   * A figure-of-eight track from one loop. The road leaves the crossing, runs through `loop`
+   * (bends adding up to 270° to the right) and comes back across itself on a bridge; the second
+   * loop is the mirror image. Mirrored loops are what make the lanes fair: each lane is on the
+   * inside of one loop and the outside of the other, and the two loops are the same shape.
+   * The straights into and out of the crossing are worked out here so the loop closes.
+   */
+  function eight(def) {
+    const end = walk(def.loop, 0, 0, LEAVE * RAD);
+    const out = (end.y - end.x) * Math.SQRT1_2; // crossing to the first bend
+    const back = (end.y + end.x) * Math.SQRT1_2; // last bend to the crossing
+    if (out < SPAN || back < SPAN) throw new Error(`track "${def.id}": the loop comes back too close to the crossing`);
+    const mirror = def.loop.map((p) => (p.arc === undefined ? p : { arc: p.arc, turn: -p.turn }));
+    return {
       laneGap: 2.4, // between the two slots
       road: 6.4, // road width
-      start: { x: -HALF * Math.SQRT1_2, y: HALF * Math.SQRT1_2, heading: -45 },
-      line: 7, // where the start line is, measured along the first piece
+      ...def,
+      start: { x: -back * Math.SQRT1_2, y: back * Math.SQRT1_2, heading: LEAVE },
       pieces: [
-        { straight: 2 * HALF },
-        { arc: R, turn: 135 },
-        { straight: M },
-        { arc: R, turn: 135 },
-        { straight: HALF - SPAN },
-        { straight: 2 * SPAN, bridge: true },
-        { straight: HALF - SPAN },
-        { arc: R, turn: -135 },
-        { straight: M },
-        { arc: R, turn: -135 },
+        { straight: back + out }, ...def.loop,
+        { straight: back - SPAN }, { straight: 2 * SPAN, bridge: true }, { straight: out - SPAN },
+        ...mirror,
       ],
-    },
-  ];
+    };
+  }
 
-  /** Walk the pieces and return evenly spaced centre samples: { x, y, h, k, bridge }. */
-  function centreLine(def) {
-    const out = [];
-    let x = def.start.x;
-    let y = def.start.y;
-    let h = def.start.heading * RAD;
-    for (const piece of def.pieces) {
+  // `line` is where the start line is, measured along the first straight (which passes under the bridge).
+  const DEFS = [
+    // Two 135° bends with a straight between them.
+    { id: "figure-8", name: "Figure 8", line: 7, loop: [{ arc: 6, turn: 135 }, { straight: 11 }, { arc: 6, turn: 135 }] },
+    // A long straight into a tight hairpin, back down, a kink left and a wide bend home.
+    { id: "hairpin", name: "Hairpin", line: 21, loop: [{ arc: 4.5, turn: 180 }, { straight: 10 }, { arc: 7, turn: -45 }, { straight: 2 }, { arc: 7, turn: 135 }] },
+    // The far side of each loop wiggles out and back: left, right, left.
+    { id: "chicane", name: "Chicane", line: 7, loop: [{ arc: 5.5, turn: 135 }, { arc: 4.5, turn: -60 }, { arc: 4.5, turn: 120 }, { arc: 4.5, turn: -60 }, { arc: 5.5, turn: 135 }] },
+  ].map(eight);
+
+  /** Walk pieces from a pose. Calls visit(x, y, h, k, ds, piece) for each sample; returns the end pose. */
+  function walk(pieces, x, y, h, visit) {
+    for (const piece of pieces) {
       const isArc = piece.arc !== undefined;
       const k = isArc ? Math.sign(piece.turn) / piece.arc : 0;
       const length = isArc ? Math.abs(piece.turn) * RAD * piece.arc : piece.straight;
       const n = Math.max(1, Math.round(length / STEP));
       const ds = length / n;
       for (let i = 0; i < n; i++) {
-        out.push({ x, y, h, k, ds, bridge: !!piece.bridge });
+        if (visit) visit(x, y, h, k, ds, piece);
         if (isArc) {
           // exact step along a circle, so long tracks don't drift
           const h2 = h + k * ds;
@@ -76,8 +81,16 @@
         }
       }
     }
-    const gap = Math.hypot(x - def.start.x, y - def.start.y);
-    const turned = Math.abs(Math.sin((h - def.start.heading * RAD) / 2));
+    return { x, y, h };
+  }
+
+  /** Evenly spaced centre samples: { x, y, h, k, ds, bridge }. Throws if the loop doesn't close. */
+  function centreLine(def) {
+    const out = [];
+    const start = def.start.heading * RAD;
+    const end = walk(def.pieces, def.start.x, def.start.y, start, (x, y, h, k, ds, piece) => out.push({ x, y, h, k, ds, bridge: !!piece.bridge }));
+    const gap = Math.hypot(end.x - def.start.x, end.y - def.start.y);
+    const turned = Math.abs(Math.sin((end.h - start) / 2));
     if (gap > 0.01 || turned > 0.001) throw new Error(`track "${def.id}" does not close (gap ${gap.toFixed(3)})`);
     return out;
   }
@@ -138,5 +151,5 @@
     return cache.get(def.id);
   }
 
-  window.SCTrack = { DEFS, STEP, build, at, get, list: () => DEFS.map((d) => ({ id: d.id, name: d.name })) };
+  window.SCTrack = { DEFS, STEP, eight, build, at, get, list: () => DEFS.map((d) => ({ id: d.id, name: d.name })) };
 })();
