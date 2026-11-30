@@ -44,4 +44,9 @@ window.FP_GAMES = [
     scene: "lander", color: "#7eb8ff", stats: [3, 2, 5, 1, 2],
     hook: "Fire the thrusters and set down gently. Gravity changes on every world.",
   },
+  {
+    slug: "slot-cars", name: "Slot Cars", live: true, players: [1, 2],
+    scene: "slots", color: "#b8f23a", stats: [1, 4, 5, 1, 3],
+    hook: "Hold to go, let go before the bend. Too fast and your car flies off the track.",
+  },
 ];

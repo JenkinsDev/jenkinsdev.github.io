@@ -15,6 +15,7 @@ The hub is a grid of game cards: each shows a pixel preview of the game, its nam
 | Window Post | 1P vs computer / 2P | live | `static/fun/window-post/` |
 | Tug of War | 1P vs computer / 2P | live | `static/fun/tug-of-war/` |
 | Rocket Lander | 1P vs computer / 2P | live | `static/fun/rocket-lander/` |
+| Slot Cars | 1P vs computer / 2P | live | `static/fun/slot-cars/` |
 
 Each game's spec and as-built notes are in `features/free-play-games/notes/<slug>.md`.
 
@@ -42,6 +43,7 @@ Each game's spec and as-built notes are in `features/free-play-games/notes/<slug
 - **Window Post:** Take turns throwing parcels into eight apartment windows worth 1–3 points. Delivered windows close for both couriers. Aim like a catapult: press anywhere on the picture, pull back away from the windows (direction sets the angle, length sets the power) and let go. A short pull or a tap does nothing. Account for the steady wind. Play continues until every window has a parcel; highest score wins. 1P against Easy / Medium / Hard / Impossible, or 2P on one screen. Keyboard: arrows/WASD for angle and power, Enter/Space to throw. The computer shows its pull before it throws; rematches alternate who starts.
 - **Tug of War:** Two sides mash a shared rope. Each tap tugs a flag toward your post; first over the line wins the round, best of three. Occasional banana peels, super sneakers and party sparkles spice a round. 1P against Easy / Medium / Hard / Impossible, or 2P on one screen. Touch pads on each half; A and L (or the matching arrows) on a keyboard.
 - **Rocket Lander:** Race a friend or the computer to a soft landing. The same rocket feels floaty on Pluto and the Moon, familiar on Mars and Earth, and heavy in Jupiter’s clouds (there is no solid ground — you aim at a floating pad). 1P against Easy / Medium / Hard / Impossible, or 2P split-screen. On-screen rotate/thrust buttons, plus arrows and WASD.
+- **Slot Cars:** Two cars on a two-lane figure 8 with a bridge. Hold GO to accelerate, let go to brake. Take a bend too fast and the car slides, then flies off and loses 1.6 s. First to 3, 5 or 8 laps. 1P against Easy / Medium / Hard / Impossible, or 2P on one screen. One GO pad each; Space or A in 1P, A and L in 2P. Tracks are lists of pieces in `slot-cars/track.js` (straights, arcs, bridges), so more maps can be added as data.
 - Window Post was built by a GPT-6.1 Sol agent from the shortlist in `features/free-play-games/notes/game-ideas.md`, then reviewed and integrated. It has `rules.js` (DOM-free rules + computer), `render.js`, `game.js` and `preview.js` (registers its hub scene). TILT! and Borrowed Blocks were built alongside it and removed on 2026-11-06: TILT! confused players and Borrowed Blocks was flat. Their notes stay in `features/free-play-games/notes/`.
 
 ## Where things live
@@ -54,7 +56,7 @@ static/fun/                 ← published verbatim by Hugo at /fun/
   shared/crt.css            tokens, fonts, page base, CRT effect, buttons, chips, top bar (link it first)
   shared/sound.js           FunSound: tiny WebAudio helper (also loads music.js on every page)
   shared/music.js           FunMusic: chiptune player (pulse lead, triangle bass, noise drums); plays the page's tune
-  shared/tracks.js          the tunes: hub, higher-or-lower, quick-draw, air-puck, stack-it, window-post, tug-of-war, rocket-lander (original compositions)
+  shared/tracks.js          the tunes: hub and one per game (original compositions)
   shared/engine.js          FP: layout, shell, screens, loop, input, saving, sounds, pixel emoji
   shared/controls.js        FP.controlCards(): the Controls section on setup screens (cards styled in crt.css)
   vendor/planck.min.js      Planck.js 1.4.3 (MIT, licence in the file header): 2D physics for Stack It
@@ -63,6 +65,9 @@ static/fun/                 ← published verbatim by Hugo at /fun/
 layouts/partials/           ← site overrides of the Hugo theme: the FREE PLAY header button (header.html + extended_head.html)
 tests/free-play/            ← Node tests for game logic: `node --test tests/free-play/`
 scripts/fun-version.mjs     ← stamps ?v=<time> on every local script/stylesheet link in static/fun; run before each deploy
+scripts/fun-check.mjs       ← checks the game contract (shared files, icons, tune, tests, docs, file sizes, no network)
+.claude/skills/free-play-game/  ← how to build a game: process, patterns from the existing games, lessons learned
+.claude/hooks/, settings.json   ← runs fun-check after edits in static/fun; reminds when code changed and docs didn't
 docs/free-play/             ← this documentation (not published)
 features/free-play-games/   ← plan, checklist, per-game specs, engine spec, design review
 features/hub-redesign/      ← hub plan and design history
@@ -113,10 +118,12 @@ Spec and reasoning: `features/free-play-games/notes/engine.md`. A helper only mo
 
 ## Adding a game
 
+The full how-to, with the patterns the existing games share and what went wrong on each, is the `free-play-game` skill in `.claude/skills/free-play-game/`. Keep it current: it changes in the same commit as the code. In short:
+
 1. Write a short spec in `features/free-play-games/notes/<slug>.md` and get the user's OK.
 2. Create `static/fun/<slug>/` following the game contract below. Put rules and physics in their own file so they can be tested, then add tests in `tests/free-play/<slug>.test.mjs`.
 3. Add or update its entry in `games.js` (`live: false`) and a preview in `scenes.js` that looks like the real game.
-4. Check it at 390, 768/820, 1024, 1280 and 1440 wide, with no console errors and no sideways scrolling.
+4. Run `node scripts/fun-check.mjs <slug>`, then check it at 390, 768/820, 1024, 1280 and 1440 wide, with no console errors and no sideways scrolling.
 5. The user reviews it, then set `live: true`. Update this README and the checklist.
 
 ### Game contract
@@ -197,7 +204,8 @@ Browsers cache these scripts hard. After editing, force-refresh: a hard reload, 
 ## Tests
 
 ```bash
-node --test tests/free-play/
+node --test tests/free-play/     # game rules, computer levels, music, and the contract check
+node scripts/fun-check.mjs       # the contract check on its own; add a slug to check one game
 ```
 
 These cover Higher or Lower (formatting, pairing rules, data sanity, prompts), Quick Draw (signal timing, computer levels, fouls including taps that land just before the signal, match lengths) and Air Puck (physics, rounded corners, the computer's defending/attacking/corner-clearing, and a 90-second computer-vs-computer run that must keep scoring without stalling).
@@ -219,7 +227,7 @@ Full history: `features/hub-redesign/notes/design-history.md`.
 
 ## Deploying
 
-1. `node --test tests/free-play/` (all pass).
+1. `node --test tests/free-play/` (all pass; this includes `scripts/fun-check.mjs`).
 2. `node scripts/fun-version.mjs` — stamps `?v=<time>` on every local `.js`/`.css` link in `static/fun/**/*.html`. GitHub Pages lets browsers cache files for 10 minutes (phones often longer), so without this a deploy can look like it "didn't come through". `shared/sound.js` and `shared/music.js` pass their own `?v=` on to `music.js` and `tracks.js`.
 3. Commit and push to `main`; the GitHub Pages workflow builds Hugo and publishes in about a minute.
 
