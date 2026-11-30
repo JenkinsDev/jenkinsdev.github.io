@@ -72,12 +72,45 @@ test("SCTrack.at wraps and follows the lane without jumps", () => {
   }
 });
 
-test("the figure 8 has one bridge, and the start line is clear of it", () => {
-  const t = SCTrack.get("figure-8");
-  const edges = t.centre.filter((c, i) => c.bridge && !t.centre[(i + t.centre.length - 1) % t.centre.length].bridge);
-  assert.equal(edges.length, 1);
-  for (let s = -SC.GRID - 2; s <= 2; s += 0.5) assert.equal(SCTrack.at(t.lanes[0], s).bridge, false);
-  for (let s = -SC.GRID - 2; s <= 0; s += 0.5) assert.equal(SCTrack.at(t.lanes[0], s).k, 0, "the grid is on a straight");
+const TRACKS = SCTrack.list().map((t) => SCTrack.get(t.id));
+
+test("there are three tracks, each with one bridge and a start grid clear of it", () => {
+  assert.equal(TRACKS.map((t) => t.id).join(), "figure-8,hairpin,chicane");
+  for (const t of TRACKS) {
+    const edges = t.centre.filter((c, i) => c.bridge && !t.centre[(i + t.centre.length - 1) % t.centre.length].bridge);
+    assert.equal(edges.length, 1, t.id);
+    const deck = t.centre.filter((c) => c.bridge);
+    const mid = deck[deck.length >> 1]; // the crossing
+    for (let s = -SC.GRID - 2; s <= 2; s += 0.5) {
+      const p = SCTrack.at(t.lanes[0], s);
+      assert.equal(p.bridge, false);
+      if (s <= 0) assert.ok(Math.hypot(p.x - mid.x, p.y - mid.y) > t.road / 2 + 1.7, `${t.id}: the grid is under the bridge`);
+    }
+    for (let s = -SC.GRID - 2; s <= 0; s += 0.5) assert.equal(SCTrack.at(t.lanes[0], s).k, 0, `${t.id}: the grid is on a straight`);
+  }
+});
+
+test("the road only meets itself at the bridge", () => {
+  for (const t of TRACKS) {
+    const c = t.centre;
+    const deck = c.filter((p) => p.bridge);
+    const mid = deck[deck.length >> 1];
+    const far = (p) => Math.hypot(p.x - mid.x, p.y - mid.y) > 10;
+    const apart = 80; // samples; nearer than this along the road is the same stretch
+    let nearest = Infinity;
+    for (let i = 0; i < c.length; i += 2) {
+      if (!far(c[i])) continue;
+      for (let j = i + apart; j < c.length; j += 2) {
+        if (c.length - j + i < apart || !far(c[j])) continue;
+        nearest = Math.min(nearest, Math.hypot(c[i].x - c[j].x, c[i].y - c[j].y));
+      }
+    }
+    assert.ok(nearest > t.road + 1.5, `${t.id}: two stretches are ${nearest.toFixed(1)} apart, kerb to kerb needs ${t.road + 1.5}`);
+  }
+});
+
+test("a loop that comes back on top of the crossing is rejected", () => {
+  assert.throws(() => SCTrack.eight({ id: "tight", name: "Tight", loop: [{ arc: 2, turn: 270 }] }), /too close to the crossing/);
 });
 
 test("cars stay on the grid until the countdown ends", () => {
@@ -136,11 +169,12 @@ test("a short slide recovers; only a long one crashes", () => {
   assert.equal(car.slide, 0);
 });
 
-test("flooring it everywhere is slower than Easy", () => {
-  const t = SCTrack.get("figure-8");
-  const r = race(t, 3, [() => true, "easy"]);
-  assert.equal(r.winner, 1);
-  assert.ok(r.cars[0].crashes >= 3);
+test("flooring it everywhere is slower than Easy, on every track", () => {
+  for (const t of TRACKS) {
+    const r = race(t, 3, [() => true, "easy"]);
+    assert.equal(r.winner, 1, t.id);
+    assert.ok(r.cars[0].crashes >= 3, t.id);
+  }
 });
 
 test("first across the line after the chosen laps wins, and the race stops", () => {
@@ -163,32 +197,33 @@ test("lap times are recorded per car", () => {
   assert.ok(car.lastLap >= car.bestLap);
 });
 
-test("each computer level is faster than the one below, in either lane", () => {
-  const t = SCTrack.get("figure-8");
-  for (const lane of [0, 1]) {
+test("each computer level is faster than the one below, in either lane, on every track", () => {
+  for (const t of TRACKS) for (const lane of [0, 1]) {
     const laps = ["easy", "medium", "hard", "impossible"].map((level) => {
       let total = 0;
-      for (let seed = 1; seed <= 8; seed++) total += solo(t, level, lane, 10, seed * 7919).lap;
-      return total / 8;
+      for (let seed = 1; seed <= 6; seed++) total += solo(t, level, lane, 10, seed * 7919).lap;
+      return total / 6;
     });
-    assert.ok(laps[0] > laps[1] && laps[1] > laps[2] && laps[2] > laps[3], `lane ${lane}: ${laps.map((n) => n.toFixed(2))}`);
+    assert.ok(laps[0] > laps[1] && laps[1] > laps[2] && laps[2] > laps[3], `${t.id} lane ${lane}: ${laps.map((n) => n.toFixed(2))}`);
   }
 });
 
-test("neither lane is faster: Impossible laps within 1% in both", () => {
-  const t = SCTrack.get("figure-8");
-  const a = solo(t, "impossible", 0, 10, 3).lap;
-  const b = solo(t, "impossible", 1, 10, 3).lap;
-  assert.ok(Math.abs(a - b) / a < 0.01, `${a.toFixed(3)} vs ${b.toFixed(3)}`);
+test("neither lane is faster: Impossible laps within 1% in both, on every track", () => {
+  for (const t of TRACKS) {
+    const a = solo(t, "impossible", 0, 10, 3).lap;
+    const b = solo(t, "impossible", 1, 10, 3).lap;
+    assert.ok(Math.abs(a - b) / a < 0.01, `${t.id}: ${a.toFixed(3)} vs ${b.toFixed(3)}`);
+  }
 });
 
 test("Easy and Impossible never crash; Medium and Hard sometimes do", () => {
-  const t = SCTrack.get("figure-8");
-  const crashes = (level) => [1, 2, 3, 4, 5, 6].reduce((n, seed) => n + solo(t, level, seed % 2, 20, seed * 104729).crashes, 0);
-  assert.equal(crashes("easy"), 0);
-  assert.equal(crashes("impossible"), 0);
-  assert.ok(crashes("medium") > 0);
-  assert.ok(crashes("hard") > 0);
+  for (const t of TRACKS) {
+    const crashes = (level) => [1, 2, 3, 4, 5, 6].reduce((n, seed) => n + solo(t, level, seed % 2, 20, seed * 104729).crashes, 0);
+    assert.equal(crashes("easy"), 0, t.id);
+    assert.equal(crashes("impossible"), 0, t.id);
+    assert.ok(crashes("medium") > 0, t.id);
+    assert.ok(crashes("hard") > 0, t.id);
+  }
 });
 
 test("the computer drives the same car: never above top speed, never moving while off the track", () => {

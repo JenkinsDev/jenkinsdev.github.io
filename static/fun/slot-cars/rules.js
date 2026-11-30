@@ -22,6 +22,7 @@
   const COUNTDOWN = 3; // seconds of red lights before the start
   const SUB = 1 / 120; // physics step
   const LAP_CHOICES = [3, 5, 8];
+  const EASE = 0.6; // slide at which a computer driver stops pushing
 
   // pace: share of the safe speed the driver aims for; over 1 it drifts through the bends. jitter: how much that varies from bend to bend.
   // blunder: chance per bend of braking far too late. Every level drives the same car.
@@ -142,7 +143,7 @@
     return v;
   }
 
-  function newCpu(level) { return { level: LEVELS[level] ? level : "medium", bias: 1, inBend: false }; }
+  function newCpu(level) { return { level: LEVELS[level] ? level : "medium", bias: 1, blunder: false, inBend: false }; }
 
   /** Should the computer hold the trigger right now? It sees only its own car and the track. */
   function cpuHeld(race, i, mem, random = Math.random) {
@@ -156,10 +157,13 @@
     const inBend = here.k !== 0;
     if (mem.inBend && !inBend) {
       mem.bias = 1 + (random() * 2 - 1) * L.jitter;
-      if (random() < L.blunder) mem.bias = 1.45 / L.pace;
+      mem.blunder = random() < L.blunder;
+      if (mem.blunder) mem.bias = 1.45 / L.pace;
     }
     mem.inBend = inBend;
-    return car.v < profile(lane)[here.index] * L.pace * mem.bias;
+    // A drift that has gone on too long (bends with no straight between them) is eased back under the limit.
+    const pace = car.slide > EASE && !mem.blunder ? Math.min(L.pace, 0.95) : L.pace * mem.bias;
+    return car.v < profile(lane)[here.index] * pace;
   }
 
   window.SC = {

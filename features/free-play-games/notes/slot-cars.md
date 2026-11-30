@@ -44,9 +44,19 @@ A track is data in `track.js`: a start point and a list of pieces, like a toy tr
 { arc: 6, turn: 135 }            // radius, degrees; positive bends right
 ```
 
-`SCTrack.build` walks the pieces, throws if the loop doesn't close, and samples a line for each lane with its own length and curvature. To add a map, add a definition to `DEFS`; the Track chips on the setup screen appear once there are two. The tests then check it closes and that both lanes are the same length. A track with unequal lanes would need a lane swap piece, which doesn't exist yet.
+`SCTrack.build` walks the pieces, throws if the loop doesn't close, and samples a line for each lane with its own length and curvature.
 
-**Figure 8** (the only map so far): two straights crossing at right angles, one bridging over the other, each loop closed by two 135° bends (radius 6) with an 11-unit straight between. Each lane is 133.66 units; a lane is inside on one loop and outside on the other, so neither is favoured. A car under the bridge is hidden for a moment.
+Every track so far is a figure of eight made by `SCTrack.eight` from one loop: the road leaves the crossing, runs through the loop (bends adding up to 270° to the right) and comes back across itself on a bridge, and the second loop is the mirror image of the first. The mirror is what makes it fair. A lane is on the inside of one loop and the outside of the other, and since the loops are the same shape each lane gets the same lap. `eight` works out the straights into and out of the crossing so the loop closes.
+
+To add a map, add `{ id, name, line, loop }` to `DEFS`. `line` is where the start line sits along the first straight. The tests check every track closes, has equal lanes, has a grid on a straight clear of the bridge, only meets itself at the bridge, and that the four levels stay in order with neither lane favoured.
+
+| Track | Loop | Lane length | Easy / Medium / Hard / Impossible lap |
+|---|---|---:|---|
+| Figure 8 | two 135° bends (radius 6) with an 11-unit straight between | 133.7 | 12.1 / 10.7 / 8.9 / 7.9 s |
+| Hairpin | long straight, 180° hairpin (radius 4.5), back down, a 45° kink left, a wide 135° bend | 167.9 | 15.2 / 13.3 / 11.2 / 10.0 s |
+| Chicane | 135° bend, then left 60°, right 120°, left 60° with no straight between, 135° bend | 155.6 | 15.6 / 13.7 / 11.4 / 10.3 s |
+
+Hairpin and Chicane were added 2026-11-30. A car under a bridge is hidden for a moment. A track that is not two mirrored loops (an oval, say) would need a lane-swap piece, which doesn't exist.
 
 ## Controls
 
@@ -59,7 +69,7 @@ A phone held sideways puts the pads either side of the track. Tall screens turn 
 
 ## The computer
 
-It drives the same car through the same input. For its lane it knows the fastest safe speed at every point, allowing for braking distance (`SC.profile`), and holds GO whenever it is below its target.
+It drives the same car through the same input. If its slide passes 0.6 it stops pushing until the slide settles, which is what keeps Impossible on the road through Chicane's three joined bends. For its lane it knows the fastest safe speed at every point, allowing for braking distance (`SC.profile`), and holds GO whenever it is below its target.
 
 | Level | Pace (share of safe speed) | Varies per bend | Brakes far too late | Lap | Crashes per 10 laps |
 |---|---:|---:|---:|---:|---:|
@@ -76,7 +86,7 @@ A pace over 1 means the driver drifts. Hard does on some bends; Impossible holds
 
 ## Screens
 
-- **Setup:** Players, Computer (1P), Track (hidden while there is one), Laps, Controls, PLAY. Choices are saved.
+- **Setup** (redone 2026-11-30, `setup.js`): a live demo of the chosen track, three track cards with the track's outline, then Players and Laps side by side, Computer (1P), Controls, PLAY. In 1P the demo's blue car is the chosen computer level lapping at its real pace while the red car waits on the grid; in 2P both cars lap. Level chips carry one to four pips. The rows build in from the top, a choice pops, a new track fades in and PLAY breathes; with reduced motion none of that runs and the demo cars sit still. Wide screens put the demo left and the choices right; a phone on its side does the same and drops the lede, Controls and card pictures. Choices are saved.
 - **Play:** each player's name and lap, the race clock, a banner (Get ready, GO!, laps, "flew off!"), the track, the pads.
 - **Over:** who won, race time, each car's best lap, REMATCH and SETUP. Nothing is saved between races.
 
@@ -84,17 +94,18 @@ A pace over 1 means the driver drifts. Hard does on some bends; Impossible holds
 
 ```
 static/fun/slot-cars/
-  track.js     SCTrack: track definitions, build(), at()
+  track.js     SCTrack: track definitions, eight(), build(), at()
   rules.js     SC: cars, race, the computer
   render.js    SCRender: baked track layers, cars, start lights, tyre marks
-  game.js      setup, input, loop, sound
+  setup.js     SCSetup: the setup screen's choices and its live demo
+  game.js      input, loop, sound, saving
   preview.js   hub scene "slots": Hard vs Medium on the real track
-tests/free-play/slot-cars.test.mjs   18 tests
+tests/free-play/slot-cars.test.mjs   20 tests
 ```
 
 ## Not built (proposals)
 
-- More maps. An oval needs a lane-swap piece to be fair. Hairpins, chicanes and a second bridge all work with the pieces that exist.
+- A map that isn't two mirrored loops. An oval needs a lane-swap piece to be fair.
 - A saved best lap per track.
 - A false start penalty for holding GO before the lights go out. At the moment holding early does nothing.
 - Hiding the top bar on phones during play, as Tug of War and Rocket Lander do.

@@ -68,9 +68,10 @@
 - [x] Repo `.claude/` set up for the arcade: `free-play-game` skill (process, patterns, lessons), `scripts/fun-check.mjs` contract check, a hook that runs it after edits in `static/fun/`, a hook that reminds when code changed and docs didn't, and a path-scoped rule
 - [x] Slot Cars built (spec `notes/slot-cars.md`): track builder from pieces, figure 8 with a bridge, slide-then-crash physics, four computer levels tuned by simulation, 1P/2P, own tune, real hub preview; 17 tests; checked at 390×844, 844×390, 820×1180, 1024×768 and 1280×800 with keyboard and two-finger touch
 - [x] Slot Cars: owner played it and said to deploy "for now" → `live: true` (2026-11-30). Open questions on pace and start line position were not answered
-- [ ] Slot Cars: more maps (owner wants a few). An oval needs a lane-swap piece to be fair
+- [x] Slot Cars: two more maps, Hairpin and Chicane (2026-11-30), built from mirrored loops by `SCTrack.eight`; tests run every level on every track
 - [ ] Engine candidates listed in `.claude/skills/free-play-game/patterns.md` (chip rows, hold tracking, on-stage back/sound for phones): promote when the next game needs them
 - [ ] Known debt: `tug-of-war/render.js` (615 lines) and `game.js` (418) are over the size limit
 - [x] Slot Cars, owner feedback 2026-11-30 ("a bit too easy to fly off"): a sliding car now loses speed (`SC.SCRUB`), so small mistakes settle by themselves; 18 tests
 - [x] Slot Cars, owner feedback 2026-11-30 ("drift slightly more"): looser slide, bigger tail angle, Hard and Impossible drift
-- [ ] Slot Cars: owner feedback on the drift change and on Hard/Impossible now that they drift
+- [x] Slot Cars: setup screen redone (2026-11-30): live track demo, track cards, level pips, entrance motion; `setup.js`
+- [ ] Slot Cars: owner feedback on the two new maps, the new setup screen, the drift change and Hard/Impossible now that they drift

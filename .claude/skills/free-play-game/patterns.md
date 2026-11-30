@@ -22,6 +22,8 @@ When you change a pattern, change this file in the same edit. When a helper here
 
 **Setup screen order.** Logo, one-line description, Players chips (1P / 2P), Computer chips (hidden in 2P), game options, Controls cards from `FP.controlCards`, PLAY. Controls are never described in the lede. Chips use `aria-pressed`; every change calls `FP.sfx.move()` and saves with `FP.store`.
 
+**A setup screen can show the game.** Slot Cars runs the chosen track with the real rules and painter above the options, so picking a track or a computer level shows what it means (`slot-cars/setup.js`). Keep it honest: the demo uses the same drivers the game does. Motion is CSS only, inside `@media (prefers-reduced-motion: no-preference)`, and restarts by itself each time the screen is shown because the section goes from hidden to visible.
+
 **Read saved settings after `FP.ready`,** validate each against the allowed values, then show the title screen (`slot-cars/game.js`, bottom).
 
 **Names.** `["You", "Computer"]` in 1P, `["Player 1", "Player 2"]` in 2P. Player 1 is red `#ff3d3d`, player 2 is blue `#2c7bff`, in every game. Results read "You win!", "The computer wins", "Player 2 wins!".
@@ -88,7 +90,8 @@ Each game with real-time play exposes a read-only `window.__<game>.snapshot()` (
 
 ## Candidates for the engine (used once or twice, not yet shared)
 
-- Chip rows built from a list, with saving (`chips()` in `slot-cars/game.js`; every game hand-rolls this).
+- Chip rows built from a list, with saving (`choices()` in `slot-cars/setup.js`; every game hand-rolls this).
+- A setup screen with a live demo and entrance motion (`slot-cars/setup.js` and the "Motion" block in `slot-cars/game.css`). The owner asked for it on Slot Cars; if they want it on a second game, move the demo loop and the `.rise` / pop / breathe styles into `shared/`.
 - Hold tracking per player (`slot-cars/game.js`, `rocket-lander/game.js`).
 - Back and sound buttons on the stage for phone play (`tug-of-war`, `rocket-lander`).
 - Seeded random generator (copied into several tests and previews).
