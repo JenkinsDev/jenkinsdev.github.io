@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="Hold to go, let go before the bend. Too fast and your car flies off the track.">
+<meta name="theme-color" content="#0b0a10">
+<title>Slot Cars · FREE PLAY</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Bungee+Inline&family=VT323&family=Silkscreen:wght@400;700&display=swap">
+<link rel="stylesheet" href="../shared/crt.css?v=202611301419">
+<link rel="stylesheet" href="game.css?v=202611301419">
+<script defer src="../shared/sound.js?v=202611301419"></script>
+<script defer src="../shared/engine.js?v=202611301419"></script>
+<script defer src="../shared/controls.js?v=202611301419"></script>
+<script defer src="track.js?v=202611301419"></script>
+<script defer src="rules.js?v=202611301419"></script>
+<script defer src="render.js?v=202611301419"></script>
+<script defer src="game.js?v=202611301419"></script>
+</head>
+<body>
+<main class="sc">
+
+<section class="screen setup" data-screen="title">
+  <h1 class="logo">SLOT CARS</h1>
+  <p class="lede">Hold to go. Let go before the bend, or your car flies off.</p>
+  <div class="option">
+    <h2 class="option-label" id="players-label">Players</h2>
+    <div class="chips" id="modes" role="group" aria-labelledby="players-label">
+      <button type="button" class="chip" data-mode="1p">1P</button>
+      <button type="button" class="chip" data-mode="2p">2P</button>
+    </div>
+  </div>
+  <div class="option" id="level-option">
+    <h2 class="option-label" id="level-label">Computer</h2>
+    <div class="chips" id="levels" role="group" aria-labelledby="level-label"></div>
+  </div>
+  <div class="option" id="track-option" hidden>
+    <h2 class="option-label" id="track-label">Track</h2>
+    <div class="chips" id="tracks" role="group" aria-labelledby="track-label"></div>
+  </div>
+  <div class="option">
+    <h2 class="option-label" id="laps-label">Laps</h2>
+    <div class="chips" id="laps" role="group" aria-labelledby="laps-label"></div>
+  </div>
+  <div class="option controls">
+    <h2 class="option-label">Controls</h2>
+    <div class="control-cards" id="control-cards"></div>
+  </div>
+  <button class="fp-btn" id="play" type="button" data-autofocus>PLAY</button>
+</section>
+
+<section class="screen playing" data-screen="play" hidden>
+  <div class="scoreboard">
+    <div class="who p0"><span class="who-name" id="name-0">You</span><span class="who-lap">LAP <b id="lap-0">1</b>/<span id="of-0">5</span></span></div>
+    <div class="clock" id="clock">0.0</div>
+    <div class="who p1"><span class="who-name" id="name-1">Computer</span><span class="who-lap">LAP <b id="lap-1">1</b>/<span id="of-1">5</span></span></div>
+  </div>
+  <p id="banner"></p>
+  <p id="live" class="visually-hidden" role="status" aria-live="polite"></p>
+  <div class="stage" id="stage"><canvas id="scene" aria-label="Two slot cars racing on a figure 8 track"></canvas></div>
+  <div class="strip" id="strip">
+    <button class="pad p0" id="pad-0" type="button"><span class="pad-label">GO</span><span class="pad-key" id="key-0"></span></button>
+    <button class="pad p1" id="pad-1" type="button"><span class="pad-label">GO</span><span class="pad-key" id="key-1"></span></button>
+  </div>
+</section>
+
+<section class="screen over" data-screen="over" hidden>
+  <h2 class="over-title" id="result"></h2>
+  <p class="over-times" id="times"></p>
+  <div class="actions">
+    <button class="fp-btn" id="again" type="button" data-autofocus>REMATCH</button>
+    <button class="fp-btn secondary" id="change" type="button">SETUP</button>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

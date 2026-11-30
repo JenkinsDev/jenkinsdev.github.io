@@ -158,4 +158,22 @@
     order: ["A", "B", "A", "B"]
   };
 
+  // Slot Cars: quick and bouncy, D minor, with a busy engine-room bass.
+  T["slot-cars"] = {
+    bpm: 152,
+    parts: {
+      A: {
+        lead: "D5:2 F5:2 A5:2 D6:2 C6:2 A5:2 F5:4  G5:2 Bb5:2 D6:2 Bb5:2 A5:4 F5:4  E5:2 G5:2 Bb5:2 G5:2 A5:2 G5:2 F5:2 E5:2  D5:2 E5:2 F5:2 A5:2 D5:8",
+        bass: [pump("D3", "A3"), pump("G2", "D3"), pump("C3", "G3"), pump("A2", "E3")].join(" "),
+        drums: rep("k:2 h:1 h:1 s:2 h:2 k:1 k:1 h:2 s:2 h:2"),
+      },
+      B: {
+        lead: "A5:4 F5:2 A5:2 G5:4 E5:4  F5:4 D5:2 F5:2 E5:4 C5:4  D5:2 F5:2 A5:2 F5:2 Bb5:4 A5:4  G5:2 F5:2 E5:2 C#5:2 D5:4 R:4",
+        bass: [pump("F2", "C3"), pump("C3", "G3"), pump("Bb2", "F3"), pump("A2", "E3")].join(" "),
+        drums: rep("k:2 h:2 s:2 h:2 k:2 k:2 s:2 h:1 h:1"),
+      },
+    },
+    order: ["A", "A", "B", "A"],
+  };
+
 })();
