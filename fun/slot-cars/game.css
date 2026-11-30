@@ -66,17 +66,11 @@
 .chip.level[aria-pressed="true"] .pip.on { background: var(--accent); }
 .pip.on { background: var(--muted); }
 
-/* Motion: the screen builds in from the top, a choice pops, PLAY breathes. */
+/* Motion: the setup screen's entrance, pop and breathing PLAY come from "fp-lively" in crt.css.
+   Here: a new track, and the track at the start of a race, fade in. */
 @media (prefers-reduced-motion: no-preference) {
-  .rise { animation: sc-rise 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 50ms); }
-  .setup :is(.chip, .track-card)[aria-pressed="true"] { animation: sc-pop 0.18s ease-out; }
-  .demo.swap canvas, .playing .stage canvas { animation: sc-fade 0.3s ease-out; }
-  #play { animation: sc-rise 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s both, sc-breathe 2.4s ease-in-out 0.8s infinite; }
+  .demo.swap canvas, .playing .stage canvas { animation: fp-fade 0.3s ease-out; }
 }
-@keyframes sc-rise { from { opacity: 0; transform: translateY(10px); } }
-@keyframes sc-pop { 50% { transform: scale(1.06); } }
-@keyframes sc-fade { from { opacity: 0; } }
-@keyframes sc-breathe { 50% { filter: brightness(1.14); } }
 
 /* Wide screens: the track on the left, the choices on the right. */
 @media (min-width: 900px) and (min-height: 521px) {

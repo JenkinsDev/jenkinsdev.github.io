@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="Hold to pump. Biggest balloon at the bell wins. Pump too far and it bursts.">
+<meta name="theme-color" content="#0b0a10">
+<title>Balloon Pump · FREE PLAY</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Bungee+Inline&family=VT323&family=Silkscreen:wght@400;700&display=swap">
+<link rel="stylesheet" href="../shared/crt.css?v=202611301636">
+<link rel="stylesheet" href="game.css?v=202611301636">
+<script defer src="../shared/sound.js?v=202611301636"></script>
+<script defer src="../shared/engine.js?v=202611301636"></script>
+<script defer src="../shared/controls.js?v=202611301636"></script>
+<script defer src="../shared/holds.js?v=202611301636"></script>
+<script defer src="rules.js?v=202611301636"></script>
+<script defer src="render.js?v=202611301636"></script>
+<script defer src="game.js?v=202611301636"></script>
+</head>
+<body>
+<main class="bp">
+
+<section class="screen setup fp-lively" data-screen="title">
+  <header class="setup-head rise" style="--i:0">
+    <h1 class="logo">BALLOON <br>PUMP</h1>
+    <p class="lede">Biggest balloon at the bell wins. Pump too far and it bursts.</p>
+  </header>
+  <div class="demo rise" style="--i:1"><canvas id="demo-scene" aria-hidden="true"></canvas></div>
+  <div class="setup-panel">
+    <div class="pair rise" style="--i:2">
+      <div class="option">
+        <h2 class="option-label" id="players-label">Players</h2>
+        <div class="chips" id="modes" role="group" aria-labelledby="players-label"></div>
+      </div>
+      <div class="option">
+        <h2 class="option-label" id="target-label">First to</h2>
+        <div class="chips" id="targets" role="group" aria-labelledby="target-label"></div>
+      </div>
+    </div>
+    <div class="option rise" id="level-option" style="--i:3">
+      <h2 class="option-label" id="level-label">Computer</h2>
+      <div class="chips" id="levels" role="group" aria-labelledby="level-label"></div>
+    </div>
+    <div class="option controls rise" style="--i:4">
+      <h2 class="option-label">Controls</h2>
+      <div class="control-cards" id="control-cards"></div>
+    </div>
+    <button class="fp-btn rise" id="play" type="button" data-autofocus style="--i:5">PLAY</button>
+  </div>
+</section>
+
+<section class="screen playing" data-screen="play" hidden>
+  <div class="scoreboard">
+    <div class="who p0"><span class="who-name" id="name-0">You</span><span class="wins" id="wins-0"></span></div>
+    <div class="clock" id="clock">10</div>
+    <div class="who p1"><span class="who-name" id="name-1">Computer</span><span class="wins" id="wins-1"></span></div>
+  </div>
+  <p id="banner"></p>
+  <p id="live" class="visually-hidden" role="status" aria-live="polite"></p>
+  <div class="stage" id="stage"><canvas id="scene" aria-label="Two balloons being pumped up side by side"></canvas></div>
+  <div class="strip" id="strip">
+    <button class="pad p0" id="pad-0" type="button"><span class="pad-label">PUMP</span><span class="pad-key" id="key-0"></span></button>
+    <button class="pad p1" id="pad-1" type="button"><span class="pad-label">PUMP</span><span class="pad-key" id="key-1"></span></button>
+  </div>
+</section>
+
+<section class="screen over" data-screen="over" hidden>
+  <h2 class="over-title" id="result"></h2>
+  <p class="over-score" id="final-score"></p>
+  <div class="actions">
+    <button class="fp-btn" id="again" type="button" data-autofocus>REMATCH</button>
+    <button class="fp-btn secondary" id="change" type="button">SETUP</button>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,156 @@
+/* Balloon Pump. Tokens, buttons, chips, control cards and the "fp-lively" setup motion come from ../shared/crt.css. */
+.bp {
+  --accent: #c084fc;
+  --p0: #ff3d3d;
+  --p1: #2c7bff;
+  --bar: calc(48px + max(10px, env(safe-area-inset-top)) + 10px); /* height of the FP.shell top bar */
+  width: 100%;
+  max-width: 1200px;
+  margin: auto;
+  padding: 0 max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+[hidden] { display: none !important; }
+.screen { min-height: calc(100dvh - var(--bar) - 10px); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ---------- setup ---------- */
+.setup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: 12px;
+  max-width: 520px;
+  margin: auto;
+  padding-bottom: 12px;
+  text-align: center;
+}
+.setup-head, .setup-panel { display: grid; gap: 10px; min-width: 0; }
+.setup-panel { justify-items: center; }
+.logo { margin: 0; color: var(--accent); font: 400 clamp(2.1rem, 6.5vh, 3.2rem)/0.95 var(--font-title); text-shadow: 3px 3px #3a1a5c; }
+.lede { margin: 0; color: var(--soft); font-size: 1.2rem; text-wrap: balance; }
+.option { display: grid; gap: 6px; width: 100%; min-width: 0; }
+.pair { display: grid; grid-template-columns: 2fr 3fr; gap: 12px; width: 100%; }
+.setup .chips { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.setup .chip { padding-inline: 4px; }
+#play { min-width: 240px; }
+
+/* The demo: the balloons being pumped by the computer you picked. */
+.demo { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border: 2px solid var(--line); border-radius: 6px; background: #1a1438; }
+.demo canvas, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
+
+/* Computer levels: one more pip lit for each step up. */
+.chip.level { display: grid; justify-items: center; align-content: center; gap: 5px; }
+.pips { display: flex; gap: 3px; }
+.pip { width: 7px; height: 4px; background: var(--line); }
+.pip.on { background: var(--muted); }
+.chip.level[aria-pressed="true"] .pip.on { background: var(--accent); }
+
+/* Wide screens: the demo on the left, the choices on the right. */
+@media (min-width: 900px) and (min-height: 521px) {
+  .setup { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; gap: 14px 32px; max-width: 1100px; }
+  .demo { grid-column: 1; grid-row: 1 / 5; align-self: center; aspect-ratio: 4 / 3; }
+  .setup-head { grid-column: 2; grid-row: 2; }
+  .setup-panel { grid-column: 2; grid-row: 3; gap: 14px; }
+}
+
+/* ---------- over ---------- */
+.over { display: grid; justify-items: center; align-content: center; gap: 14px; max-width: 640px; margin: auto; padding-bottom: 12px; text-align: center; }
+.over-title { margin: 0; color: var(--accent); font: 400 2.4rem/1.05 var(--font-title); }
+.over-score { margin: 0; color: var(--text); font: 400 2rem/1 var(--font-sign); }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+/* ---------- play ---------- */
+.playing {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 6px;
+  height: calc(100dvh - var(--bar) - 10px);
+  min-height: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+body:has(.playing:not([hidden])) { overflow: hidden; overscroll-behavior: none; }
+
+.scoreboard { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
+.who { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 4px; border-left: 4px solid var(--c); background: #14131b; }
+.who.p0 { --c: var(--p0); }
+.who.p1 { --c: var(--p1); flex-direction: row-reverse; border-left: 0; border-right: 4px solid var(--c); }
+.who-name { color: var(--c); font: 400 0.95rem/1 var(--font-sign); filter: brightness(1.25); }
+/* Rounds won: one box per round needed, filled as they are won. */
+.wins { display: flex; gap: 4px; }
+.win { width: 12px; height: 12px; border: 2px solid var(--line); border-radius: 50%; }
+.win.on { border-color: var(--c); background: var(--c); }
+.clock { min-width: 3ch; text-align: center; color: var(--text); font: 400 1.9rem/1 var(--font-sign); font-variant-numeric: tabular-nums; }
+.clock.late { color: #ffd23f; }
+#banner { min-height: 1.2em; margin: 0; text-align: center; color: var(--accent); font: 400 1.1rem/1.2 var(--font-sign); }
+
+.stage { position: relative; min-height: 0; min-width: 0; overflow: hidden; border-radius: 6px; background: #1a1438; touch-action: none; }
+
+.strip { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.strip.solo { grid-template-columns: minmax(0, 520px); justify-content: center; }
+.pad {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  min-height: 84px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--c);
+  color: #fff;
+  font: 400 1.7rem/1 var(--font-sign);
+  letter-spacing: 0.06em;
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--c), #000 45%);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.05s ease, box-shadow 0.05s ease;
+}
+.pad.p0 { --c: var(--p0); }
+.pad.p1 { --c: var(--p1); }
+.pad.held { transform: translateY(4px); box-shadow: 0 2px 0 color-mix(in srgb, var(--c), #000 45%); filter: brightness(1.12); }
+.pad.out { filter: grayscale(0.75) brightness(0.8); } /* your balloon has burst */
+.pad-key { font: 700 0.7rem/1 var(--font-pixel); letter-spacing: 0.1em; opacity: 0.85; }
+.pad-key:empty { display: none; }
+
+/* ---------- phones ---------- */
+html[data-layout="phone"] .bp { padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right)); }
+html[data-layout="phone"] .setup { gap: 8px; }
+html[data-layout="phone"] .logo { font-size: clamp(1.9rem, 9vw, 2.4rem); }
+html[data-layout="phone"] .logo br { display: none; }
+html[data-layout="phone"] .lede { font-size: 1.05rem; }
+html[data-layout="phone"] .setup .chip { font-size: 1.05rem; }
+html[data-layout="phone"] .control-card { padding: 8px; gap: 4px; }
+html[data-layout="phone"] .who { gap: 6px; padding: 6px 8px; }
+html[data-layout="phone"] .who-name { font-size: 0.7rem; }
+html[data-layout="phone"] .win { width: 10px; height: 10px; }
+html[data-layout="phone"] .clock { font-size: 1.4rem; }
+html[data-layout="phone"] #banner { font-size: 0.95rem; }
+/* A phone held upright: the balloons need width, not height, so the spare height goes to a bigger pad. */
+html[data-layout="phone"][data-orient="portrait"] .playing { grid-template-rows: auto auto minmax(0, 118vw) minmax(84px, 1fr); }
+
+/* Short landscape screens (a phone on its side): pads sit either side of the balloons. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .setup { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: auto 1fr; align-items: center; gap: 6px 16px; max-width: 860px; padding-bottom: 0; }
+  .demo { grid-column: 1; grid-row: 1 / 3; aspect-ratio: 4 / 3; max-height: calc(100dvh - var(--bar) - 20px); }
+  .setup-head { grid-column: 2; }
+  .setup-panel { grid-column: 2; gap: 6px; }
+  .setup .controls, .setup .lede { display: none; }
+  .logo { font-size: 1.6rem; }
+  .logo br { display: none; }
+  .chip { min-height: 44px; }
+  .playing { grid-template-columns: 96px minmax(0, 1fr) 96px; grid-template-rows: auto minmax(0, 1fr); gap: 4px 8px; }
+  .playing .scoreboard { grid-column: 1 / -1; }
+  .playing #banner { position: absolute; left: 0; right: 0; top: calc(var(--bar) + 48px); z-index: 2; pointer-events: none; text-shadow: 0 2px 0 #000; }
+  .playing .stage { grid-column: 2; grid-row: 2; }
+  .playing .strip { display: contents; }
+  .pad { min-height: 0; height: 100%; font-size: 1.1rem; }
+  .pad.p0 { grid-column: 1; grid-row: 2; }
+  .pad.p1 { grid-column: 3; grid-row: 2; }
+  .playing:has(.strip.solo) { grid-template-columns: minmax(0, 1fr) 120px; }
+  .playing:has(.strip.solo) .stage { grid-column: 1; }
+  .playing:has(.strip.solo) .pad.p0 { grid-column: 2; }
+}
